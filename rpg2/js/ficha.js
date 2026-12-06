@@ -3,12 +3,7 @@
    Depende de roster-data.js e auth.js (ordem de <script> importa).
    ======================================================================= */
 
-document.addEventListener('DOMContentLoaded', async () => {
-
-  // Primeiro de tudo: puxa o retrato do estado (conta, personagens,
-  // fichas e rolagens). Com o banco ligado isso vem do servidor; sem
-  // banco, do espelho local. Só depois a tela é desenhada.
-  await Auth.carregar();
+document.addEventListener('DOMContentLoaded', () => {
 
   const el = (id) => document.getElementById(id);
 
@@ -115,7 +110,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       avatarBtn.type = 'button';
       avatarBtn.className = 'char-avatar';
       avatarBtn.setAttribute('aria-label', `Marcar ${p.nome} como jogando agora`);
-      avatarBtn.appendChild(Roster.avatar(p));
+      const img = document.createElement('img');
+      img.src = p.img;
+      img.alt = p.nome;
+      avatarBtn.appendChild(img);
       avatarBtn.addEventListener('click', async () => {
         await Auth.alternarAtivo(p.id);
         renderCharGrid();
@@ -135,12 +133,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       btnEditar.textContent = 'Editar ficha';
       btnEditar.addEventListener('click', () => abrirFicha(p.id));
 
-      const btnResultados = document.createElement('a');
-      btnResultados.className = 'btn char-edit-btn char-edit-btn--fraco';
-      btnResultados.href = 'resultados.html?personagem=' + encodeURIComponent(p.id);
-      btnResultados.textContent = 'Ver resultados';
-
-      card.append(avatarBtn, nome, tag, btnEditar, btnResultados);
+      card.append(avatarBtn, nome, tag, btnEditar);
       grid.appendChild(card);
     });
   }
@@ -332,5 +325,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderTudoLogado();
   }
 
-  refreshAll();
+  Auth.init().then(refreshAll);
 });

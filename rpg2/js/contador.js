@@ -56,6 +56,9 @@
   var CHAVE_LOCAL = 'rpg2-contador';
   var SEMANA = 604800, DIA = 86400, HORA = 3600, MINUTO = 60;
   var PADRAO_SEGUNDOS = 4 * SEMANA;          // 4 semanas — a contagem padrão
+  function usaSupabase() {
+    return typeof window.rpc === 'function' && typeof SUPABASE_URL === 'string' && typeof SUPABASE_ANON_KEY === 'string' && !/COLE-AQUI/.test(SUPABASE_URL + SUPABASE_ANON_KEY);
+  }
 
   /* Estado "de fábrica". Só é usado se o banco/localStorage ainda estiver
      vazio; nada aqui é mostrado por cima do que vier do servidor. */
@@ -78,6 +81,10 @@
      ===================================================================== */
   var ContadorSync = {
     ler: function () {
+      if (usaSupabase()) return window.rpc('estado_contagem', {}).catch(function (e) {
+        console.error('Falha ao ler relógio compartilhado:', e);
+        var falha = estadoPadrao(); falha.status = 'erro'; return falha;
+      });
       if (API.ativo && API.base) {
         return fetch(API.base + '/contador', { cache: 'no-store' })
           .then(function (r) { return r.json(); })
@@ -89,6 +96,21 @@
     /** Só o mestre chama isto (admin.html). Devolve o estado já alterado. */
     acao: function (acao, dados, chave) {
       var corpo = Object.assign({ acao: acao, chave: chave || '' }, dados || {});
+      if (usaSupabase()) {
+        var args = { p_token: chave || sessionStorage.getItem('rpg-admin') || '', p_acao: acao };
+        if (corpo.semanas != null) args.p_semanas = Number(corpo.semanas);
+        if (corpo.dias != null) args.p_dias = Number(corpo.dias);
+        if (corpo.horas != null) args.p_horas = Number(corpo.horas);
+        if (corpo.minutos != null) args.p_minutos = Number(corpo.minutos);
+        if (corpo.valor != null) args.p_multiplicador = Number(corpo.valor);
+        if (corpo.texto != null) args.p_rotulo = String(corpo.texto);
+        if (corpo.segundos != null) args.p_segundos = Number(corpo.segundos);
+        if (corpo.aplicar != null) args.p_aplicar = !!corpo.aplicar;
+        return window.rpc('admin_controlar_contagem', args).then(function (r) {
+          if (r && r.ok === false) throw new Error(r.erro || 'Ação recusada');
+          return r;
+        });
+      }
       if (API.ativo && API.base) {
         return fetch(API.base + '/contador', {
           method: 'POST',
@@ -360,6 +382,7 @@
 
   function textoEstado(e, vel) {
     if (!e) return '';
+    if (e.status === 'erro') return 'não foi possível carregar o relógio compartilhado';
     if (e.status === 'zerado')  return 'a contagem chegou ao fim';
     if (e.status === 'parado')  return 'contagem ainda não iniciada';
     if (e.status === 'pausado') return 'contagem interrompida pelo mestre';

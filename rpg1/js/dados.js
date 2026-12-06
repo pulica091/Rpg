@@ -133,45 +133,39 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (temContaLocal) {
-    popularPainel();
+    Auth.init().then(popularPainel);
   } else if (painel) {
     painel.style.display = 'none';
   }
 
   /* ---------- Rolar o dado ------------------------------------------------ */
   document.querySelectorAll('.dice-buttons .btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const sides = parseInt(btn.getAttribute('data-sides'), 10);
 
       btn.classList.add('rolling');
       setTimeout(() => btn.classList.remove('rolling'), 400);
 
-      const numero = Math.floor(Math.random() * sides) + 1;
-      resultado.textContent = numero;
+      const comPersonagem = temContaLocal && painel.style.display !== 'none' && personagemId;
+      const skillId = comPersonagem ? selectAttr.value : '';
+
+      // O dado é sorteado no servidor e entra no histórico. Se estiver sem
+      // internet, rola localmente (sem registrar).
+      let r = temContaLocal ? await Auth.rolar(sides, comPersonagem ? personagemId : null, skillId) : { ok: false };
+      if (!r.ok) {
+        const n = Math.floor(Math.random() * sides) + 1;
+        r = { ok: true, resultado: n, bonus: 0, total: n, local: true };
+      }
+      resultado.textContent = r.resultado;
       sidesLabel.textContent = `D${sides}`;
 
-      // Sem personagem escolhido: comportamento original, só o dado.
-      if (!temContaLocal || painel.style.display === 'none' || !personagemId) {
-        breakdown.style.display = 'none';
-        return;
-      }
+      if (!comPersonagem || r.local) { breakdown.style.display = 'none'; return; }
 
-      const skillId = selectAttr.value;
       const p = Roster.porId(personagemId);
-      let bonus = 0;
-      let skillNome = '';
-      if (skillId) {
-        const ficha = Auth.ficha(personagemId);
-        const skill = SKILLS.find(s => s.id === skillId);
-        skillNome = skill ? skill.nome : '';
-        bonus = ficha ? Number(ficha.atributos[skillId]) || 0 : 0;
-      }
-      const total = numero + bonus;
-
       breakdown.style.display = 'block';
-      breakdown.innerHTML = skillNome
-        ? `${p ? p.nome : ''}: ${numero} + ${skillNome} (${bonus}) = <strong>${total}</strong>`
-        : `${p ? p.nome : ''}: ${numero} + nenhuma perícia = <strong>${total}</strong>`;
+      breakdown.innerHTML = r.pericia
+        ? `${p ? p.nome : ''}: ${r.resultado} + ${r.pericia} (${r.bonus}) = <strong>${r.total}</strong>`
+        : `${p ? p.nome : ''}: ${r.resultado} + nenhuma perícia = <strong>${r.total}</strong>`;
     });
   });
 });

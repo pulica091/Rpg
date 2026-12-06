@@ -1,196 +1,86 @@
 /* =======================================================================
-   auth.js — CONTA, PERSONAGENS, FICHA E ROLAGENS
-
-   Depende de api.js (carregue antes). Este arquivo não fala com o banco
-   nem com o localStorage diretamente: só usa DB (servidor) e Local
-   (espelho do navegador), que estão em api.js.
-
-   REGRA DE OURO
-   -------------
-   Ler é instantâneo (vem do retrato carregado por DB.carregar()).
-   Escrever é `await` (vai ao servidor e volta com o retrato atualizado).
-
-     await Auth.carregar();             // no começo da página
-     Auth.usuarioAtual();               // instantâneo
-     await Auth.salvarFicha(id, {...}); // devolve { ok, erro }
-
-   A HIERARQUIA
-   ------------
-     CONTA → PERSONAGENS → FICHA INDIVIDUAL → ROLAGENS
-   Cada personagem pertence a uma conta só e tem uma ficha só; cada
-   rolagem guarda de quem foi. Com o banco ligado, quem confere o dono é
-   o servidor (worker/worker.js) — o navegador não decide isso, então
-   mexer no JavaScript da página não abre a ficha de outra pessoa.
+   auth.js — conta, vínculo e ficha, agora no Supabase.
+   Mantém a mesma "cara" de antes: as LEITURAS (usuarioAtual, meusPersonagens,
+   donoDe, ativos, ficha) são instantâneas, lidas de um cache; as AÇÕES
+   (login, vincular, salvarFicha...) são async e atualizam o cache.
+   Chame `await Auth.init()` uma vez ao abrir a página.
+   Senhas ficam com hash no servidor. Esqueceu? O admin redefine em admin.html.
    ======================================================================= */
+const TOKEN_KEY = 'rpg-token';
+let LIMITE_PONTOS_FICHA = 25;
+const Estado = { pub: null, eu: { usuario: null, vinculos: {}, jogando: [], fichas: {} } };
+const SEM_CONEXAO = { ok: false, erro: 'Sem conexão com o servidor. Tente de novo.' };
 
 const Auth = {
-  async carregar() { return DB.carregar(); },
+  _token() { try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; } },
+  _setToken(t) { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} },
+  async _chamar(fn, args) { try { return await rpc(fn, args); } catch (e) { console.error(e); return SEM_CONEXAO; } },
 
-  /* ---------- Conta ----------------------------------------------------- */
-  usuarioAtual() { return DB.cache.usuario; },
-
-  async registrar(usuario, senha) {
+  async init() {
     try {
-      if (DB.ligado()) {
-        const r = await DB.pedir('/auth/registrar', { metodo: 'POST', corpo: { username: usuario, senha } });
-        DB.guardarToken(r.token);
-      } else {
-        Local.registrar(usuario, senha);
+      Estado.pub = await rpc('estado_publico', { p_campanha: CAMPANHA });
+      LIMITE_PONTOS_FICHA = Estado.pub.limite_pontos || 25;
+      if (typeof SKILLS !== 'undefined' && Estado.pub.pericias.length) {
+        SKILLS.length = 0; Estado.pub.pericias.forEach(p => SKILLS.push(p));
       }
-      await DB.carregar();
-      return { ok: true };
-    } catch (e) { return { ok: false, erro: frase(e.message) }; }
+    } catch (e) { console.error(e); if (!Estado.pub) Estado.pub = { personagens: [], universos: [], contadores: [], pericias: [] }; }
+    await this.sync();
   },
 
-  async login(usuario, senha) {
+  async sync() {
+    const vazio = { usuario: null, vinculos: {}, jogando: [], fichas: {} };
+    const t = this._token();
+    if (!t) { Estado.eu = vazio; return; }
     try {
-      if (DB.ligado()) {
-        const r = await DB.pedir('/auth/login', { metodo: 'POST', corpo: { username: usuario, senha } });
-        DB.guardarToken(r.token);
-      } else {
-        Local.login(usuario, senha);
-      }
-      await DB.carregar();
-      return { ok: true };
-    } catch (e) { return { ok: false, erro: frase(e.message) }; }
+      const me = await rpc('meu_estado', { p_token: t });
+      if (!me || !me.usuario) { this._setToken(null); Estado.eu = vazio; } else Estado.eu = me;
+    } catch (e) { console.error(e); }
   },
 
+  /* ---------- Conta ---------- */
+  usuarioAtual() { return Estado.eu.usuario ? { usuario: Estado.eu.usuario } : null; },
+
+  async _entrar(fn, usuario, senha) {
+    const r = await this._chamar(fn, { p_usuario: usuario, p_senha: senha });
+    if (r.ok) { this._setToken(r.token); await this.sync(); }
+    return r;
+  },
+  registrar(usuario, senha) { return this._entrar('registrar', usuario, senha); },
+  login(usuario, senha)     { return this._entrar('login', usuario, senha); },
   async logout() {
-    if (DB.ligado()) {
-      await DB.pedir('/auth/sair', { metodo: 'POST' }).catch(() => {});
-      DB.guardarToken(null);
-    } else {
-      Store.del(RPG_STORAGE_KEYS.session);
-    }
-    await DB.carregar();
+    const t = this._token();
+    this._setToken(null); Estado.eu = { usuario: null, vinculos: {}, jogando: [], fichas: {} };
+    if (t) { try { await rpc('logout', { p_token: t }); } catch (e) {} }
   },
 
-  /* ---------- Personagens da conta -------------------------------------- */
-  donoDe(id) {
-    const p = DB.cache.personagens.find(x => x.id === id);
-    return p ? (p.dono || null) : null;
+  /* ---------- Vínculo ---------- */
+  meusPersonagens() { return Roster.todos().filter(p => Estado.eu.vinculos[p.id] === 'eu'); },
+  donoDe(id) { const v = Estado.eu.vinculos[id]; return v === 'eu' ? 'eu' : (v ? 'outro' : null); },
+
+  async _acao(fn, extra) {
+    const r = await this._chamar(fn, Object.assign({ p_token: this._token() }, extra));
+    if (r.ok) await this.sync();
+    return r;
   },
+  vincular(id)    { return this._acao('vincular',    { p_personagem: id }); },
+  desvincular(id) { return this._acao('desvincular', { p_personagem: id }); },
 
-  /** Os personagens desta conta. Vazio se ninguém estiver logado. */
-  meusPersonagens() {
-    if (!this.usuarioAtual()) return [];
-    return DB.cache.personagens.filter(p => p.meu);
-  },
+  /* ---------- "Jogando agora" ---------- */
+  ativos() { return Estado.eu.jogando || []; },
+  alternarAtivo(id) { return this._acao('alternar_jogando', { p_personagem: id }); },
 
-  /** Quem está marcado como "jogando agora". */
-  ativos() { return this.meusPersonagens().filter(p => p.emJogo).map(p => p.id); },
-
-  async vincular(id) {
-    return escrever(
-      () => DB.pedir('/personagens/vincular', { metodo: 'POST', corpo: { slug: id } }),
-      () => Local.vincular(id, true));
-  },
-
-  async desvincular(id) {
-    return escrever(
-      () => DB.pedir('/personagens/desvincular', { metodo: 'POST', corpo: { slug: id } }),
-      () => Local.vincular(id, false));
-  },
-
-  async alternarAtivo(id) {
-    const marcar = !this.ativos().includes(id);
-    return escrever(
-      () => DB.pedir('/personagens/em-jogo', { metodo: 'POST', corpo: { slug: id, em_jogo: marcar } }),
-      () => Local.emJogo(id, marcar));
-  },
-
-  /* ---------- Ficha ------------------------------------------------------ */
-  /** Só devolve a ficha se o personagem for da conta aberta agora. */
+  /* ---------- Ficha ---------- */
   ficha(id) {
-    if (!this.usuarioAtual()) return null;
-    if (!this.meusPersonagens().some(p => p.id === id)) return null;
-    const guardada = DB.cache.fichas[id];
-    return { atributos: Object.assign(fichaVazia(), guardada && guardada.atributos) };
+    if (this.donoDe(id) !== 'eu') return null;
+    return { atributos: Object.assign(fichaVazia(), Estado.eu.fichas[id] || {}) };
   },
+  salvarFicha(id, atributos) { return this._acao('salvar_ficha', { p_personagem: id, p_atributos: atributos }); },
 
-  async salvarFicha(id, atributos) {
-    if (!this.usuarioAtual()) return { ok: false, erro: 'Faça login primeiro.' };
-    if (!this.meusPersonagens().some(p => p.id === id)) {
-      return { ok: false, erro: 'Você só pode editar a ficha dos seus personagens.' };
-    }
-    // A mesma trava de pontos existe no servidor e na tabela. Aqui ela
-    // serve pra dar uma mensagem boa antes de gastar uma ida ao banco.
-    const limpa = fichaVazia();
-    let soma = 0;
-    SKILLS.forEach(s => {
-      const v = Math.max(0, Math.floor(Number((atributos || {})[s.id]) || 0));
-      limpa[s.id] = v; soma += v;
+  /* ---------- Dado (sorteado no servidor e gravado no histórico) ---------- */
+  async rolar(lados, personagemId, periciaId) {
+    const r = await this._chamar('rolar_dado', {
+      p_token: this._token(), p_lados: lados, p_personagem: personagemId || null, p_pericia: periciaId || null, p_campanha: CAMPANHA,
     });
-    if (soma > LIMITE_PONTOS_FICHA) {
-      return { ok: false, erro: `A soma dos pontos não pode passar de ${LIMITE_PONTOS_FICHA} (está em ${soma}).` };
-    }
-    const r = await escrever(
-      () => DB.pedir('/ficha', { metodo: 'POST', corpo: { slug: id, atributos: limpa } }),
-      () => Local.salvarFicha(id, limpa));
-    return r.ok ? { ok: true, atributos: limpa } : r;
-  }
-};
-
-/* =======================================================================
-   ROLAGENS — é o que alimenta o painel de resultados
-   ======================================================================= */
-const Rolagens = {
-  /** Registra uma rolagem. `dificuldade` pode vir vazia (rolagem livre). */
-  async registrar(d) {
-    const total = (Number(d.valorDado) || 0) + (Number(d.valorAtributo) || 0);
-    const cd = (d.dificuldade === '' || d.dificuldade == null) ? null : Math.floor(Number(d.dificuldade));
-    const registro = {
-      slug: d.personagemId || null,
-      atributo_usado: d.atributo || null,
-      valor_dado: Number(d.valorDado) || 0,
-      valor_atributo: Number(d.valorAtributo) || 0,
-      resultado: total,
-      dado_lados: Number(d.lados) || 20,
-      dificuldade: cd,
-      sucesso: cd == null ? null : (total >= cd ? 1 : 0),
-      rolado_em: new Date().toISOString(),
-      personagem_nome: d.personagemNome || null
-    };
-    const r = await escrever(
-      () => DB.pedir('/rolagens', { metodo: 'POST', corpo: registro }),
-      () => Local.registrarRolagem(registro));
-    return r.ok ? { ok: true, ...registro } : r;
+    return r;
   },
-
-  /** Histórico da conta aberta, do mais novo pro mais antigo. */
-  minhas() {
-    return (DB.cache.rolagens || []).slice().sort(
-      (a, b) => new Date(b.rolado_em || 0) - new Date(a.rolado_em || 0));
-  },
-
-  /** Histórico da mesa inteira — só existe de verdade com o banco ligado. */
-  async daMesa(limite) {
-    if (!DB.ligado()) return this.minhas();
-    try { return await DB.pedir('/rolagens?mesa=1&limite=' + (limite || 500)); }
-    catch (e) { return this.minhas(); }
-  }
 };
-
-/* --- Ajudantes ---------------------------------------------------------- */
-async function escrever(noServidor, noNavegador) {
-  try {
-    if (DB.ligado()) await noServidor();
-    else noNavegador();
-    await DB.carregar();
-    return { ok: true };
-  } catch (e) { return { ok: false, erro: frase(e.message) }; }
-}
-
-function fichaVazia() {
-  const o = {};
-  (typeof SKILLS !== 'undefined' ? SKILLS : []).forEach(s => { o[s.id] = 0; });
-  return o;
-}
-
-function frase(t) {
-  t = String(t || 'algo deu errado');
-  return t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? '' : '.');
-}
-
-window.Auth = Auth;
-window.Rolagens = Rolagens;

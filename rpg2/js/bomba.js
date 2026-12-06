@@ -34,9 +34,10 @@
 
   // Mesma configuração do resto do site (js/api.js). Sem api.js na página,
   // cai num objeto local e roda em modo sem banco.
-  var API = (typeof window !== 'undefined' && window.API)
-    ? window.API
-    : { base: '', ativo: false };
+  // api.js declara `const API`, que NÃO vira window.API, mas é visível pelo
+  // nome em qualquer outro script. Aqui usamos o nome CONF pra não sombrear
+  // o API global. Sem api.js na página, cai no modo local.
+  var CONF = (typeof API !== 'undefined') ? API : { base: '', ativo: false };
   var CHAVE_LOCAL = 'rpg2-bomba';
   var TOTAL_USOS = 4;
 
@@ -75,21 +76,21 @@
      ===================================================================== */
   var BombaSync = {
     ler: function () {
-      if (API.ativo && API.base) {
-        return fetch(API.base + '/bomba', { cache: 'no-store' })
+      if (CONF.ativo && CONF.base) {
+        return fetch(CONF.base + '/bomba', { cache: 'no-store' })
           .then(function (r) { return r.json(); })
           .catch(lerLocal);
       }
       return Promise.resolve(lerLocal());
     },
     etapa: function (n) {
-      if (API.ativo && API.base) {
+      if (CONF.ativo && CONF.base) {
         return postar('/bomba/etapa', { etapa: n }).catch(function () { return gravarEtapaLocal(n); });
       }
       return Promise.resolve(gravarEtapaLocal(n));
     },
     concluir: function (quem) {
-      if (API.ativo && API.base) {
+      if (CONF.ativo && CONF.base) {
         return postar('/bomba/concluir', { concluida_por: quem || '' }).catch(concluirLocal);
       }
       return Promise.resolve(concluirLocal());
@@ -116,7 +117,7 @@
   };
 
   function postar(rota, corpo) {
-    return fetch(API.base + rota, {
+    return fetch(CONF.base + rota, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(corpo || {})
@@ -640,7 +641,14 @@
       if (!naMao) return;
       var sob = document.elementFromPoint(ev.clientX, ev.clientY);
       var destino = sob && sob.closest ? sob.closest('.borne--dir') : null;
+      var origem  = sob && sob.closest ? sob.closest('.borne--esq') : null;
       if (destino) tentarLigar(destino, ev);
+      else if (origem && origem.dataset.id === naMao) {
+        // Só um toque no borne de origem: mantém o fio "na mão" e espera o
+        // toque no borne da direita (modo toque-toque, o do celular).
+        redesenhar(null);
+        bomba.dizer('Fio na mão. Toque no borne da direita.');
+      }
       else { soltarMao(); redesenhar(null); }   // soltou no vazio: fio pendura de volta
     });
 
@@ -680,6 +688,7 @@
     var respostas = [];
     var corEscolhida = null;
     var revisoesRestantes = cfg.revisoes;
+    var viva = true;     // vira false quando a etapa acaba: o tambor para de falar
 
     var paleta = [];
     cfg.sequencia.forEach(function (p) {
@@ -725,12 +734,14 @@
     var visor  = bomba.palco.querySelector('#memVisor');
 
     function exibir() {
+      if (!viva) return;
       travar(true);
       visor.classList.remove('is-fechado');
       porta.classList.remove('is-fechando');   // reabre a portinhola de fato
       bomba.dizer('Tambor girando. Guarde número e cor.');
       var i = 0;
       (function passo() {
+        if (!viva) return;
         if (i >= cfg.sequencia.length) {
           marca.textContent = '—';
           marca.style.color = '';
@@ -758,8 +769,10 @@
     function travar(sim) {
       bomba.palco.querySelectorAll('.mem-tecla, .mem-esmalte, #memApagar, #memRever')
         .forEach(function (b) { b.disabled = sim; });
-      if (!sim && revisoesRestantes <= 0) bomba.palco.querySelector('#memRever').disabled = true;
+      var rev = bomba.palco.querySelector('#memRever');
+      if (!sim && revisoesRestantes <= 0 && rev) rev.disabled = true;
     }
+    travar(true);      // nada responde antes do tambor mostrar a sequência
 
     bomba.palco.querySelectorAll('.mem-esmalte').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -810,6 +823,7 @@
       if (certo) {
         bomba.dizer('Registro aceito.', 'boa');
         celas.forEach(function (c) { c.classList.add('is-certa'); });
+        viva = false;
         setTimeout(function () { bomba.concluirEtapa(); }, 800);
       } else {
         bomba.dizer('Registro recusado. O tambor vai repetir uma vez.', 'ma');
@@ -944,6 +958,25 @@
     comecar();
   }
 
+  // Gira um <g> SVG até o ângulo alvo pelo caminho mais curto, animado.
+  function girarSuave(g, alvo) {
+    var atual = g._ang;
+    if (atual === undefined) { g._ang = alvo; g.setAttribute('transform', 'rotate(' + alvo + ')'); return; }
+    var dif = ((alvo - atual) % 360 + 540) % 360 - 180;     // -180..180
+    var fim = atual + dif, t0 = null, dur = 380;
+    if (g._raf) cancelAnimationFrame(g._raf);
+    function quadro(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      g._ang = atual + (fim - atual) * e;
+      g.setAttribute('transform', 'rotate(' + g._ang.toFixed(2) + ')');
+      if (k < 1) g._raf = requestAnimationFrame(quadro);
+      else { g._ang = ((alvo % 360) + 360) % 360; g.setAttribute('transform', 'rotate(' + g._ang + ')'); }
+    }
+    g._raf = requestAnimationFrame(quadro);
+  }
+
   /* =====================================================================
      ETAPA 4 · RECALIBRAÇÃO DOS ANÉIS
      Anéis concêntricos de latão, acoplados por engrenagem: girar um mexe
@@ -1005,7 +1038,9 @@
     function pintar() {
       cfg.aneis.forEach(function (a, i) {
         var g = svg.querySelector('.anel-grupo[data-anel="' + i + '"]');
-        g.style.transform = 'rotate(' + (estado[i] * (360 / P)) + 'deg)';
+        // Rotação por atributo SVG (origem 0,0 = centro do viewBox). O CSS
+        // transform-box/origin em <g> some com os anéis em vários celulares.
+        girarSuave(g, estado[i] * (360 / P));
         // O símbolo do gabarito está no entalhe quando o deslocamento é 0.
         g.classList.toggle('is-alinhado', estado[i] === 0);
       });

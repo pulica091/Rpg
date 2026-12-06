@@ -704,11 +704,8 @@ body.is-incursion.is-critical .incursion-hud-clock {
   max-height: 340px;
   object-fit: cover;
   border: 1px solid var(--border);
-  filter: grayscale(0.55) contrast(1.08) brightness(0.8);
   clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
-  transition: filter 0.4s ease;
 }
-.tl-figure:hover img { filter: grayscale(0.15) contrast(1.05) brightness(0.95); }
 .tl-figure figcaption {
   font-family: var(--font-mono);
   font-size: 0.66rem;
@@ -716,6 +713,19 @@ body.is-incursion.is-critical .incursion-hud-clock {
   color: var(--text-dim);
   padding-top: 8px;
 }
+
+/* Várias imagens no mesmo marco: coloque os <figure class="tl-figure"> dentro
+   de <div class="tl-galeria">. Cada imagem mantém proporção 4:3 e nada é
+   cortado de forma esquisita; no celular elas empilham em 1 coluna. */
+.tl-galeria {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+@media (min-width: 560px) { .tl-galeria { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } }
+.tl-galeria .tl-figure { margin: 0; }
+.tl-galeria .tl-figure img { aspect-ratio: 4 / 3; max-height: none; height: auto; }
 
 /* =======================================================================
    15. MULTIVERSO

@@ -10,12 +10,7 @@
       <script> importa).
    ======================================================================= */
 
-document.addEventListener('DOMContentLoaded', async () => {
-
-  // O painel de personagem só existe pra quem está logado, então o
-  // primeiro passo é puxar o retrato do estado (conta, personagens,
-  // fichas). Com o banco ligado isso vem do servidor.
-  if (typeof Auth !== 'undefined') await Auth.carregar();
+document.addEventListener('DOMContentLoaded', () => {
   const resultado = document.getElementById('dado');
   const sidesLabel = document.getElementById('dado-sides');
 
@@ -61,7 +56,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const avatar = document.createElement('span');
       avatar.className = 'dice-char-drawer-avatar';
-      avatar.appendChild(Roster.avatar(p));
+      const img = document.createElement('img');
+      img.src = p.img;
+      img.alt = p.nome;
+      avatar.appendChild(img);
 
       const nome = document.createElement('span');
       nome.className = 'dice-char-drawer-name';
@@ -80,7 +78,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     personagemId = id;
     const p = Roster.porId(id);
     pickerAvatar.innerHTML = '';
-    if (p) pickerAvatar.appendChild(Roster.avatar(p));
+    if (p) {
+      const img = document.createElement('img');
+      img.src = p.img;
+      img.alt = p.nome;
+      pickerAvatar.appendChild(img);
+    }
     pickerNome.textContent = p ? p.nome : 'Escolher personagem';
     popularAtributos();
   }
@@ -130,7 +133,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   if (temContaLocal) {
-    popularPainel();
+    Auth.init().then(popularPainel);
   } else if (painel) {
     painel.style.display = 'none';
   }
@@ -143,57 +146,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       btn.classList.add('rolling');
       setTimeout(() => btn.classList.remove('rolling'), 400);
 
-      const numero = Math.floor(Math.random() * sides) + 1;
-      resultado.textContent = numero;
+      const comPersonagem = temContaLocal && painel.style.display !== 'none' && personagemId;
+      const skillId = comPersonagem ? selectAttr.value : '';
+
+      // O dado é sorteado no servidor e entra no histórico. Se estiver sem
+      // internet, rola localmente (sem registrar).
+      let r = temContaLocal ? await Auth.rolar(sides, comPersonagem ? personagemId : null, skillId) : { ok: false };
+      if (!r.ok) {
+        const n = Math.floor(Math.random() * sides) + 1;
+        r = { ok: true, resultado: n, bonus: 0, total: n, local: true };
+      }
+      resultado.textContent = r.resultado;
       sidesLabel.textContent = `D${sides}`;
 
-      // Sem personagem escolhido: comportamento original, só o dado.
-      if (!temContaLocal || painel.style.display === 'none' || !personagemId) {
-        breakdown.style.display = 'none';
-        return;
-      }
+      if (!comPersonagem || r.local) { breakdown.style.display = 'none'; return; }
 
-      const skillId = selectAttr.value;
       const p = Roster.porId(personagemId);
-      let bonus = 0;
-      let skillNome = '';
-      if (skillId) {
-        const ficha = Auth.ficha(personagemId);
-        const skill = SKILLS.find(s => s.id === skillId);
-        skillNome = skill ? skill.nome : '';
-        bonus = ficha ? Number(ficha.atributos[skillId]) || 0 : 0;
-      }
-      const total = numero + bonus;
-
-      const campoCD = document.getElementById('diceDC');
-      const cd = campoCD && campoCD.value !== '' ? Math.floor(Number(campoCD.value)) : null;
-      const passou = cd == null ? null : total >= cd;
-
       breakdown.style.display = 'block';
-      breakdown.innerHTML =
-        (skillNome
-          ? `${p ? p.nome : ''}: ${numero} + ${skillNome} (${bonus}) = <strong>${total}</strong>`
-          : `${p ? p.nome : ''}: ${numero} + nenhuma perícia = <strong>${total}</strong>`) +
-        (cd == null ? ''
-          : ` · CD ${cd} · <span class="${passou ? 'is-sucesso' : 'is-falha'}">${passou ? 'sucesso' : 'falha'}</span>`);
-
-      // Guarda a rolagem: é daqui que sai tudo que o painel de resultados
-      // desenha depois. Se o servidor recusar, a tela avisa em vez de
-      // fingir que salvou.
-      const salvo = await Rolagens.registrar({
-        personagemId: personagemId,
-        personagemNome: p ? p.nome : '',
-        atributo: skillId || null,
-        valorDado: numero,
-        valorAtributo: bonus,
-        lados: sides,
-        dificuldade: cd
-      });
-      const aviso = document.getElementById('diceSaved');
-      if (aviso && !salvo.ok) {
-        aviso.textContent = 'A rolagem não entrou no histórico: ' + salvo.erro;
-        aviso.classList.add('is-erro');
-      }
+      breakdown.innerHTML = r.pericia
+        ? `${p ? p.nome : ''}: ${r.resultado} + ${r.pericia} (${r.bonus}) = <strong>${r.total}</strong>`
+        : `${p ? p.nome : ''}: ${r.resultado} + nenhuma perícia = <strong>${r.total}</strong>`;
     });
   });
 });

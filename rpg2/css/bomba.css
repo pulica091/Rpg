@@ -603,16 +603,13 @@
 .anel-fundo { fill: #0d0f09; stroke: #0a0c07; stroke-width: 2; }
 .anel-nucleo { fill: #16180f; stroke: var(--latao); stroke-width: 2; }
 .anel-grupo {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-  transition: transform 0.42s cubic-bezier(0.34, 1.4, 0.5, 1);
 }
 .anel-aro {
   fill: none;
-  stroke: #4a4433;
+  stroke: #6a6249;
   opacity: 0.95;
 }
-.anel-grupo:nth-child(odd) .anel-aro { stroke: #55503b; }
+.anel-grupo:nth-child(odd) .anel-aro { stroke: #7a7152; }
 .anel-grupo.is-alinhado .anel-aro { stroke: color-mix(in srgb, var(--signal) 40%, #4a4433); }
 .anel-glifo {
   fill: var(--latao-claro);

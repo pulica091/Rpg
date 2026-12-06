@@ -23,17 +23,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  el('formLogin').addEventListener('submit', (e) => {
+  el('formLogin').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const r = Auth.login(el('loginUsuario').value, el('loginSenha').value);
+    const r = await Auth.login(el('loginUsuario').value, el('loginSenha').value);
     el('loginMsg').textContent = r.ok ? '' : r.erro;
     el('loginMsg').className = 'auth-msg' + (r.ok ? '' : ' is-error');
     if (r.ok) { el('formLogin').reset(); refreshAll(); }
   });
 
-  el('formCadastro').addEventListener('submit', (e) => {
+  el('formCadastro').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const r = Auth.registrar(el('cadUsuario').value, el('cadSenha').value);
+    const r = await Auth.registrar(el('cadUsuario').value, el('cadSenha').value);
     el('cadMsg').textContent = r.ok ? '' : r.erro;
     el('cadMsg').className = 'auth-msg' + (r.ok ? '' : ' is-error');
     if (r.ok) { el('formCadastro').reset(); refreshAll(); }
@@ -58,18 +58,18 @@ document.addEventListener('DOMContentLoaded', () => {
   overlay.addEventListener('click', fecharMenu);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMenu(); });
 
-  el('btnSair').addEventListener('click', () => {
-    Auth.logout();
+  el('btnSair').addEventListener('click', async () => {
+    await Auth.logout();
     fecharMenu();
     editingId = null;
     refreshAll();
   });
 
   /* ---------- Vincular personagem ---------------------------------------- */
-  el('btnVincular').addEventListener('click', () => {
+  el('btnVincular').addEventListener('click', async () => {
     const id = el('selectVincular').value;
     if (!id) return;
-    const r = Auth.vincular(id);
+    const r = await Auth.vincular(id);
     el('vincularMsg').textContent = r.ok ? '' : r.erro;
     el('vincularMsg').className = 'auth-msg' + (r.ok ? '' : ' is-error');
     if (r.ok) renderTudoLogado();
@@ -81,9 +81,9 @@ document.addEventListener('DOMContentLoaded', () => {
     form.style.display = form.style.display === 'none' ? 'block' : 'none';
   });
 
-  el('formNovoPersonagem').addEventListener('submit', (e) => {
+  el('formNovoPersonagem').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const r = Roster.cadastrarNovo(el('novoNome').value, el('novaImg').value);
+    const r = await Roster.cadastrarNovo(el('novoNome').value, el('novaImg').value);
     el('novoMsg').textContent = r.ok ? `"${r.personagem.nome}" cadastrado! Já pode vincular acima.` : r.erro;
     el('novoMsg').className = 'auth-msg' + (r.ok ? '' : ' is-error');
     if (r.ok) {
@@ -114,8 +114,8 @@ document.addEventListener('DOMContentLoaded', () => {
       img.src = p.img;
       img.alt = p.nome;
       avatarBtn.appendChild(img);
-      avatarBtn.addEventListener('click', () => {
-        Auth.alternarAtivo(p.id);
+      avatarBtn.addEventListener('click', async () => {
+        await Auth.alternarAtivo(p.id);
         renderCharGrid();
       });
 
@@ -177,8 +177,8 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.type = 'button';
       btn.className = 'acc-unlink-btn';
       btn.textContent = 'Desvincular';
-      btn.addEventListener('click', () => {
-        Auth.desvincular(p.id);
+      btn.addEventListener('click', async () => {
+        await Auth.desvincular(p.id);
         if (editingId === p.id) { editingId = null; el('sheetCard').style.display = 'none'; }
         renderTudoLogado();
       });
@@ -284,14 +284,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   el('btnFecharFicha').addEventListener('click', fecharFicha);
 
-  el('btnSalvarFicha').addEventListener('click', () => {
+  el('btnSalvarFicha').addEventListener('click', async () => {
     if (!editingId) return;
     const atributos = {};
     el('attrRows').querySelectorAll('.attr-row').forEach(row => {
       atributos[row.dataset.skill] = Number(row.querySelector('.attr-valor').value) || 0;
     });
 
-    const r = Auth.salvarFicha(editingId, atributos);
+    const r = await Auth.salvarFicha(editingId, atributos);
     const msg = el('sheetMsg');
     msg.textContent = r.ok ? 'Ficha salva!' : r.erro;
     msg.className = 'sheet-msg' + (r.ok ? ' is-ok' : ' is-error');
@@ -325,5 +325,5 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTudoLogado();
   }
 
-  refreshAll();
+  Auth.init().then(refreshAll);
 });

@@ -82,13 +82,145 @@ document.addEventListener('DOMContentLoaded', () => {
     if (proxima)  proxima.addEventListener('click', () => goTo(index + 1));
   });
 
-  // --- 2) Expandir biografia --------------------------------------------
-  document.querySelectorAll('.bio-toggle').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const bio = btn.previousElementSibling;
-      const expanded = bio.classList.toggle('collapsed') === false;
-      btn.textContent = expanded ? 'Recolher biografia' : 'Ler biografia completa';
-    });
-  });
+  // Biografias completas abrem em um painel de leitura apenas com o texto.
 
+});
+
+
+/* =======================================================================
+   4) "Ler mais" dos filhos — o card expande na tela só com o texto.
+   O texto inteiro já está no HTML do card (escondido por CSS); aqui só
+   copiamos pro painel. Abre a partir do lugar do card e volta pra ele.
+   ======================================================================= */
+document.addEventListener('DOMContentLoaded', () => {
+  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let aberto = null;   // { overlay, painel, card, botao }
+
+  function deslocamento(card, painel) {
+    const a = card.getBoundingClientRect();
+    const b = painel.getBoundingClientRect();
+    return {
+      dx: a.left - b.left, dy: a.top - b.top,
+      sx: a.width / b.width, sy: Math.min(a.height / b.height, 1)
+    };
+  }
+
+  function abrir(card, botao) {
+    if (aberto) return;
+    const nome   = card.querySelector('h4').textContent;
+    const idade  = (card.querySelector('.kid-idade') || {}).textContent || '';
+    const linhas = card.querySelector('.kid-linhas');
+    const blocos = card.querySelector('.kid-blocos');
+
+    const overlay = document.createElement('div');
+    overlay.className = 'kid-overlay';
+    const painel = document.createElement('div');
+    painel.className = 'kid-painel';
+    painel.setAttribute('role', 'dialog');
+    painel.setAttribute('aria-modal', 'true');
+    painel.setAttribute('aria-label', nome);
+    // herda a cor da família do card
+    const cor = getComputedStyle(card).getPropertyValue('--fam-color');
+    if (cor) painel.style.setProperty('--fam-color', cor.trim());
+
+    painel.innerHTML =
+      '<button type="button" class="kid-fechar" aria-label="Fechar">✕</button>' +
+      (idade ? '<p class="kid-painel-idade"></p>' : '') +
+      '<h3></h3>';
+    if (idade) painel.querySelector('.kid-painel-idade').textContent = idade;
+    painel.querySelector('h3').textContent = nome;
+    if (linhas) painel.appendChild(linhas.cloneNode(true));
+    if (blocos) painel.appendChild(blocos.cloneNode(true));
+
+    overlay.appendChild(painel);
+    document.body.appendChild(overlay);
+    document.body.classList.add('kid-aberto');
+    aberto = { overlay, painel, card, botao };
+
+    if (!reduzir && painel.animate) {
+      const d = deslocamento(card, painel);
+      painel.animate([
+        { transform: 'translate(' + d.dx + 'px,' + d.dy + 'px) scale(' + d.sx + ',' + d.sy + ')', opacity: 0.3 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240 });
+    }
+    painel.querySelector('.kid-fechar').focus({ preventScroll: true });
+
+    overlay.addEventListener('click', ev => { if (ev.target === overlay) fechar(); });
+    painel.querySelector('.kid-fechar').addEventListener('click', fechar);
+  }
+
+  function fechar() {
+    if (!aberto) return;
+    const { overlay, painel, card, botao } = aberto;
+    aberto = null;
+    function limpar() {
+      overlay.remove();
+      document.body.classList.remove('kid-aberto');
+      if (botao) botao.focus({ preventScroll: true });
+    }
+    if (!reduzir && painel.animate && document.body.contains(card)) {
+      const d = deslocamento(card, painel);
+      painel.animate([
+        { transform: 'none', opacity: 1 },
+        { transform: 'translate(' + d.dx + 'px,' + d.dy + 'px) scale(' + d.sx + ',' + d.sy + ')', opacity: 0 }
+      ], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+      overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }).onfinish = limpar;
+    } else limpar();
+  }
+
+  document.querySelectorAll('.kid-mais').forEach(btn => {
+    btn.addEventListener('click', () => abrir(btn.closest('.kid'), btn));
+  });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fechar(); });
+});
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  let aberto;
+  function fechar() {
+    if (!aberto) return;
+    aberto.remove();
+    document.body.classList.remove('kid-aberto');
+    aberto = null;
+  }
+  document.querySelectorAll('.bio-toggle').forEach(botao => botao.addEventListener('click', () => {
+    if (aberto) return;
+    const dossier = botao.closest('.dossier');
+    const bio = dossier && dossier.querySelector('.bio');
+    if (!bio) return;
+    const overlay = document.createElement('div');
+    overlay.className = 'kid-overlay';
+    const painel = document.createElement('div');
+    painel.className = 'kid-painel';
+    painel.setAttribute('role', 'dialog');
+    painel.setAttribute('aria-modal', 'true');
+    const fecharBtn = document.createElement('button');
+    fecharBtn.type = 'button';
+    fecharBtn.className = 'kid-fechar';
+    fecharBtn.setAttribute('aria-label', 'Fechar');
+    fecharBtn.textContent = '✕';
+    const titulo = document.createElement('h3');
+    titulo.textContent = dossier.querySelector('h3').textContent;
+    const texto = document.createElement('div');
+    texto.className = 'kid-blocos';
+    const bloco = document.createElement('div');
+    bloco.className = 'kid-bloco';
+    const cabecalho = document.createElement('h5');
+    cabecalho.textContent = 'Registro';
+    const paragrafo = document.createElement('p');
+    paragrafo.innerHTML = bio.innerHTML;
+    bloco.append(cabecalho, paragrafo);
+    texto.appendChild(bloco);
+    painel.append(fecharBtn, titulo, texto);
+    overlay.appendChild(painel);
+    document.body.appendChild(overlay);
+    document.body.classList.add('kid-aberto');
+    aberto = overlay;
+    fecharBtn.addEventListener('click', fechar);
+    overlay.addEventListener('click', ev => { if (ev.target === overlay) fechar(); });
+    fecharBtn.focus({preventScroll: true});
+  }));
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fechar(); });
 });

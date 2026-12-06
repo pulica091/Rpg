@@ -60,12 +60,15 @@
   border-left: 3px solid var(--fam-color, var(--signal));
   overflow: hidden;
 }
-@media (min-width: 520px) { .kid { grid-template-columns: 230px 1fr; } }
+@media (min-width: 520px) { .kid { grid-template-columns: 190px 1fr; } }
 
 .kid-foto {
   position: relative;
   background: var(--bg-alt);
-  min-height: 300px;
+  /* 5:6 é a proporção das fotos dos filhos: o retângulo fica do tamanho
+     da foto e nada é cortado no rosto, em celular ou computador. */
+  aspect-ratio: 5 / 6;
+  align-self: start;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -74,7 +77,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 22%;   /* rosto acima do centro: é o que importa */
+  object-position: 50% 18%;   /* rosto acima do centro: é o que importa */
   filter: grayscale(0.25) contrast(1.04);
   transition: filter 0.45s ease, transform 0.45s ease;
 }
@@ -165,3 +168,89 @@
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
 }
+
+
+/* --- 2b. Card compacto + "Ler mais" ------------------------------------
+   No card aparece só o primeiro bloco, em 4 linhas. O texto inteiro abre
+   num painel por cima da página (personagens.js), sem foto. */
+.kid .kid-bloco:not(:first-child) { display: none; }
+.kid .kid-bloco:first-child p {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.kid-mais {
+  margin-top: 14px;
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--fam-color, var(--signal));
+  border: 1px solid color-mix(in srgb, var(--fam-color, var(--signal)) 55%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  min-height: 44px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.kid-mais:hover, .kid-mais:focus-visible {
+  background: var(--fam-color, var(--signal));
+  color: #10120c;
+}
+
+/* --- 2c. Painel expandido (só texto) ------------------------------------ */
+.kid-overlay {
+  position: fixed; inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(5, 6, 4, 0.78);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.kid-painel {
+  position: relative;
+  width: min(660px, 100%);
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 30px 24px 26px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--fam-color, var(--signal));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  transform-origin: top left;
+}
+.kid-painel .kid-painel-idade {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fam-color, var(--signal));
+}
+.kid-painel h3 {
+  margin: 0 36px 12px 0;
+  font-family: var(--font-title);
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+.kid-painel .kid-linhas { margin: 0 0 18px; padding: 0; list-style: none; }
+.kid-painel .kid-bloco { margin-top: 16px; }
+.kid-painel .kid-bloco:not(:first-child) { display: block; }
+.kid-painel .kid-bloco p { display: block; overflow: visible; line-height: 1.65; }
+.kid-fechar {
+  position: absolute; top: 10px; right: 10px;
+  width: 44px; height: 44px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.kid-fechar:hover, .kid-fechar:focus-visible { background: var(--fam-color, var(--signal)); color: #10120c; }
+body.kid-aberto { overflow: hidden; }
