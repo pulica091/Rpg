@@ -1,0 +1,17 @@
+/* ===== Estado dos universos / contadores (index) + histórico (dashboard) ===== */
+.counter-row { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-bottom:28px; }
+.counter-card { background:var(--bg-alt); border:1px solid var(--border); border-radius:12px; padding:16px 28px; text-align:center; min-width:150px; }
+.counter-value { display:block; font-size:2.4rem; color:var(--gold-soft); line-height:1.1; }
+.counter-name { font-size:.85rem; opacity:.8; }
+.universe-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+.universe-card { background:var(--bg-alt); border:1px solid var(--border); border-left:4px solid #5aa17f; border-radius:10px; padding:16px; }
+.universe-card h3 { margin:6px 0; }
+.universe-card p { margin:4px 0; font-size:.92rem; opacity:.9; }
+.universe-card.is-em_colisao { border-left-color:#e0a030; }
+.universe-card.is-destruido { border-left-color:#c0453a; opacity:.7; }
+.universe-card.is-destruido h3 { text-decoration:line-through; }
+.universe-status { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; opacity:.75; }
+.universe-clash { color:#e0a030; }
+.roll-table-wrap { overflow-x:auto; }
+.roll-table { width:100%; border-collapse:collapse; font-size:.92rem; }
+.roll-table th, .roll-table td { padding:9px 12px; border-bottom:1px solid var(--border); text-align:left; }

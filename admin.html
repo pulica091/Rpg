@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — RPG</title>
+<style>
+:root{--bg:#0e1420;--card:#141c2c;--line:rgba(226,196,140,.16);--tx:#e9e4d6;--mut:#9aa3b5;--gold:#eab876;--ok:#5aa17f;--warn:#e0a030;--bad:#c0453a;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#ece1c4;--card:#f6efdb;--line:rgba(43,30,10,.18);--tx:#2b1e0a;--mut:#6b5a3a;--gold:#6e4614;color-scheme:light}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+h1{font-size:1.1rem;margin:0;color:var(--gold)}h2{font-size:1rem;margin:22px 0 8px;color:var(--gold)}
+main{max-width:1000px;margin:0 auto;padding:12px 16px 60px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:1000px;margin:0 auto}
+nav button,nav select{white-space:nowrap}nav button.on{background:var(--gold);color:#1a1206}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}button:hover{border-color:var(--gold)}button.bad{color:var(--bad)}button.pri{background:var(--gold);color:#1a1206;border-color:var(--gold)}
+input[type=checkbox]{width:auto}textarea{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>*{flex:0 0 auto}.grow{flex:1 1 140px!important}
+.mut{color:var(--mut);font-size:.85rem}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:.8rem;margin:2px 4px 2px 0}
+.tag.estavel{color:var(--ok)}.tag.em_colisao{color:var(--warn)}.tag.destruido{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}.scroll{overflow-x:auto}
+#login{max-width:340px;margin:14vh auto;padding:0 16px}#login input{width:100%;margin:8px 0}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--gold);color:#1a1206;padding:8px 16px;border-radius:99px;display:none;z-index:9;max-width:90vw}
+.big{font-size:2rem;color:var(--gold);line-height:1}.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.sheet label{display:flex;justify-content:space-between;gap:6px;font-size:.85rem}.sheet input{width:56px;padding:3px 6px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>Painel do Mestre</h1>
+  <p class="mut">Área restrita.</p>
+  <input type="password" id="senhaAdmin" placeholder="Senha de administrador" autocomplete="current-password">
+  <button class="pri" id="btnEntrar" style="width:100%">Entrar</button>
+</div>
+
+<div id="app" style="display:none">
+  <header><h1>⚔ Admin do RPG</h1><div class="row"><a href="rpg2/contagem.html">Relógio · RPG II</a><button id="btnAtualizar">↻ Atualizar</button><button id="btnSair">Sair</button></div></header>
+  <nav id="tabs"></nav>
+  <main id="view"></main>
+</div>
+<div id="msg"></div>
+
+<script src="supabase-config.js"></script>
+<script>
+/* api.js — chama as funções (RPC) do Supabase. Usado pelo site e pelo admin. */
+async function rpc(nome, args) {
+  if (/COLE-AQUI/.test(SUPABASE_URL + SUPABASE_ANON_KEY)) throw new Error('Falta preencher o supabase-config.js (URL e chave).');
+  const headers = { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY };
+  if (SUPABASE_ANON_KEY.startsWith('eyJ')) headers.Authorization = 'Bearer ' + SUPABASE_ANON_KEY;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nome}`, {
+    method: 'POST', headers, body: JSON.stringify(args || {}),
+  });
+  const txt = await res.text();
+  let data = null;
+  try { data = txt ? JSON.parse(txt) : null; } catch (e) { /* ignora */ }
+  if (!res.ok) throw new Error((data && (data.message || data.hint)) || 'Erro ' + res.status);
+  return data;
+}
+</script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS = { estavel: 'Estável', em_colisao: 'Em colisão', destruido: 'Destruído' };
+const TABS = [['geral','Visão geral'],['contas','Contas'],['personagens','Personagens'],['rolagens','Rolagens'],['contador','Outros contadores · RPG II'],['universos','Universos · RPG II'],['config','Config']];
+const CN = { rpg1: 'I', rpg2: 'II', rpg3: 'III' };
+let tok = sessionStorage.getItem('rpg-admin'), D = null, tab = 'geral', camp = sessionStorage.getItem('rpg-camp') || 'rpg1';
+const P = () => D.personagens.filter(p => p.campanha === camp);
+const RL = () => D.rolagens.filter(r => r.campanha === camp);
+const campNome = () => (D.campanhas.find(c => c.id === camp) || {}).nome || camp;
+const tagP = (p) => `<span class="tag">${CN[p.campanha] || '?'} · ${esc(p.nome.split(' ')[0])}${p.jogando ? ' ▶' : ''}</span>`;
+
+function aviso(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => m.style.display = 'none', 2800); }
+
+// Chama uma função admin; mostra erro se falhar; devolve true/false
+async function adm(fn, args, okMsg) {
+  try {
+    const r = await rpc(fn, Object.assign({ p_token: tok }, args));
+    if (r && r.ok === false) { aviso(r.erro || 'Erro'); return false; }
+    if (okMsg) aviso(okMsg);
+    return r || true;
+  } catch (e) {
+    if (/Sessão de administrador/.test(e.message)) { sair(); aviso('Sessão expirou. Entre de novo.'); }
+    else aviso('Erro: ' + e.message);
+    return false;
+  }
+}
+
+async function entrar() {
+  try {
+    const r = await rpc('admin_login', { p_senha: $('#senhaAdmin').value });
+    if (!r.ok) return aviso(r.erro);
+    tok = r.token; sessionStorage.setItem('rpg-admin', tok); await abrir();
+  } catch (e) { aviso('Erro: ' + e.message); }
+}
+function sair() { sessionStorage.removeItem('rpg-admin'); tok = null; $('#app').style.display = 'none'; $('#login').style.display = ''; }
+async function abrir() {
+  try { D = await rpc('admin_dados', { p_token: tok }); }
+  catch (e) { return sair(); }
+  $('#login').style.display = 'none'; $('#app').style.display = ''; desenhar();
+}
+async function recarregar() { try { D = await rpc('admin_dados', { p_token: tok }); desenhar(); } catch (e) { aviso('Erro: ' + e.message); } }
+
+$('#btnEntrar').onclick = entrar;
+$('#senhaAdmin').onkeydown = (e) => { if (e.key === 'Enter') entrar(); };
+$('#btnSair').onclick = sair;
+$('#btnAtualizar').onclick = recarregar;
+
+function desenhar() {
+  $('#tabs').innerHTML = `<select id="campSel" title="Campanha">${D.campanhas.map(c => `<option value="${c.id}" ${c.id === camp ? 'selected' : ''}>${esc(c.nome.split(' — ')[0])}</option>`).join('')}</select>` +
+    TABS.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-t="${k}">${n}</button>`).join('');
+  $('#campSel').onchange = (e) => { camp = e.target.value; sessionStorage.setItem('rpg-camp', camp); desenhar(); };
+  $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; desenhar(); });
+  $('#view').innerHTML = VIEWS[tab]();
+  if (BIND[tab]) BIND[tab]();
+}
+const fmt = (d) => d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+const optsUsuarios = (sel) => '<option value="">— ninguém —</option>' + D.usuarios.map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.usuario)}</option>`).join('');
+
+const VIEWS = {
+  geral() {
+    const col = D.universos.filter(u => u.status === 'em_colisao').length, des = D.universos.filter(u => u.status === 'destruido').length;
+    return `<h2>${esc(campNome())}</h2><div class="row">
+      <div class="card"><div class="big">${D.usuarios.length}</div><div class="mut">contas (valem nos 3 RPGs)</div></div>
+      <div class="card"><div class="big">${P().filter(p => p.dono_id).length}/${P().length}</div><div class="mut">personagens vinculados</div></div>
+      <div class="card"><div class="big">${RL().length}</div><div class="mut">rolagens</div></div></div>
+    <h2>RPG II — universos</h2><div class="row">
+      <div class="card"><div class="big">${col}</div><div class="mut">em colisão</div></div>
+      <div class="card"><div class="big">${des}</div><div class="mut">destruídos</div></div></div>
+    <h2>Quem está com quem</h2><div class="card scroll"><table><tr><th>Conta</th><th>Personagens</th><th>Último login</th></tr>
+    ${D.usuarios.map(u => `<tr><td><strong>${esc(u.usuario)}</strong></td><td>${u.personagens.map(tagP).join('') || '<span class="mut">nenhum</span>'}</td><td>${fmt(u.ultimo_login)}</td></tr>`).join('')}
+    </table></div><p class="mut">I / II / III = campanha. ▶ = marcado como "jogando agora".</p>`;
+  },
+
+  contas() {
+    return `<h2>Contas dos jogadores</h2>
+    <p class="mut">Senhas ficam criptografadas (ninguém consegue ler). Se esquecerem, defina uma nova aqui.</p>
+    ${D.usuarios.map(u => `<div class="card" data-u="${u.id}"><div class="row"><strong class="grow">${esc(u.usuario)}</strong>
+      <span class="mut">criada ${fmt(u.criado_em)} · login ${fmt(u.ultimo_login)} · ${u.rolagens} rolagens</span></div>
+      <div class="mut" style="margin:6px 0">${u.personagens.map(p => `<span class="tag">${CN[p.campanha]} · ${esc(p.nome)}</span>`).join('') || 'Sem personagens vinculados'}</div>
+      <div class="row"><button data-a="senha">🔑 Nova senha</button><button data-a="nome">✎ Renomear</button><button class="bad" data-a="del">Excluir conta</button></div></div>`).join('') || '<p class="mut">Nenhuma conta ainda.</p>'}
+    <h2>Criar conta</h2><div class="card row"><input id="nuU" class="grow" placeholder="usuário"><input id="nuS" class="grow" placeholder="senha"><button class="pri" id="nuB">Criar</button></div>`;
+  },
+
+  personagens() {
+    return `<h2>Personagens e vínculos — ${esc(campNome())}</h2>
+    ${P().map(p => `<div class="card" data-p="${esc(p.id)}"><div class="row">
+      <img src="${esc(p.img)}" alt="" width="44" height="44" style="border-radius:50%;object-fit:cover" onerror="this.style.visibility='hidden'">
+      <strong class="grow">${esc(p.nome)}</strong>${p.ativo ? '' : '<span class="tag">oculto</span>'}
+      <select data-a="dono">${optsUsuarios(p.dono_id)}</select></div>
+      <div class="row" style="margin-top:8px"><button data-a="ficha">Ficha</button><button data-a="edit">Editar</button><button class="bad" data-a="del">Excluir</button></div>
+      <div data-box style="display:none;margin-top:8px"></div></div>`).join('')}
+    <h2>Novo personagem em ${esc(campNome())}</h2><div class="card row">
+      <input id="npId" placeholder="id (sem espaço)" style="width:140px"><input id="npNome" class="grow" placeholder="Nome completo"><input id="npImg" class="grow" placeholder="img/arquivo.jpg"><button class="pri" id="npB">Criar</button></div>`;
+  },
+
+  rolagens() {
+    const chars = P().map(p => `<option value="${esc(p.id)}">${esc(p.nome.split(' ')[0])}</option>`).join('');
+    return `<h2>Histórico de rolagens — ${esc(campNome())}</h2>
+    <div class="row"><button class="bad" id="rlAll">Apagar TODAS (de todos os RPGs)</button></div>
+    <div class="card scroll"><table><tr><th>Quando</th><th>Quem</th><th>Dado</th><th>Perícia</th><th>Total</th><th></th></tr>
+    ${RL().map(r => `<tr><td>${fmt(r.criado_em)}</td><td>${esc(r.personagem_nome || r.usuario_nome || 'Visitante')}<div class="mut">${esc(r.usuario_nome || '')}</div></td><td>D${r.lados}: ${r.resultado}</td><td>${r.pericia_nome ? esc(r.pericia_nome) + ' +' + r.bonus : '—'}</td><td><strong>${r.total}</strong></td><td><button class="bad" data-del="${r.id}">✕</button></td></tr>`).join('') || '<tr><td colspan="6">Sem rolagens.</td></tr>'}</table></div>
+    <h2>Registrar rolagem manual (mestre)</h2><div class="card row"><select id="rmP">${chars}</select>
+      <select id="rmL"><option>6</option><option>12</option><option selected>20</option><option>100</option></select>
+      <input id="rmR" type="number" placeholder="resultado" style="width:100px"><input id="rmB" type="number" placeholder="bônus" style="width:90px"><button class="pri" id="rmBtn">Registrar</button></div>`;
+  },
+
+  contador() {
+    return `<h2>Contadores — exclusivo do RPG II</h2><p class="mut">Aparecem na página inicial do RPG II (se estiverem visíveis).</p>
+    ${D.contadores.map(c => `<div class="card" data-c="${esc(c.chave)}"><div class="row">
+      <span class="big">${c.valor}</span><strong class="grow">${esc(c.nome)}</strong>
+      <button data-d="-10">−10</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="10">+10</button></div>
+      <div class="row" style="margin-top:8px"><input class="grow" data-f="nome" value="${esc(c.nome)}"><input type="number" data-f="valor" value="${c.valor}" style="width:90px">
+      <input class="grow" data-f="descricao" placeholder="descrição" value="${esc(c.descricao || '')}"><label><input type="checkbox" data-f="visivel" ${c.visivel ? 'checked' : ''}> visível</label>
+      <button class="pri" data-a="save">Salvar</button><button class="bad" data-a="del">Excluir</button></div></div>`).join('')}
+    <h2>Novo contador</h2><div class="card row"><input id="ncK" placeholder="chave (ex: dias)" style="width:150px"><input id="ncN" class="grow" placeholder="Nome"><input id="ncV" type="number" value="0" style="width:90px"><button class="pri" id="ncB">Criar</button></div>`;
+  },
+
+  universos() {
+    const opt = (sel, self) => '<option value="">— nenhum —</option>' + D.universos.filter(u => u.id !== self).map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.nome)}</option>`).join('');
+    const st = (s) => Object.keys(STATUS).map(k => `<option value="${k}" ${k === s ? 'selected' : ''}>${STATUS[k]}</option>`).join('');
+    return `<h2>Universos — exclusivo do RPG II</h2>
+    ${D.universos.map(u => `<div class="card" data-id="${u.id}"><div class="row"><span class="tag ${u.status}">${STATUS[u.status]}</span><strong class="grow">${esc(u.nome)}</strong></div>
+      <div class="row" style="margin-top:8px"><input class="grow" data-f="nome" value="${esc(u.nome)}"><select data-f="status">${st(u.status)}</select>
+      <select data-f="colide">${opt(u.colide_com, u.id)}</select><input type="number" data-f="ordem" value="${u.ordem}" style="width:70px" title="ordem"></div>
+      <textarea data-f="descricao" rows="2" placeholder="descrição" style="margin-top:8px">${esc(u.descricao || '')}</textarea>
+      <div class="row" style="margin-top:8px"><label><input type="checkbox" data-f="visivel" ${u.visivel ? 'checked' : ''}> visível no site</label><button class="pri" data-a="save">Salvar</button><button class="bad" data-a="del">Excluir</button></div></div>`).join('') || '<p class="mut">Nenhum universo cadastrado.</p>'}
+    <h2>Novo universo</h2><div class="card row"><input id="nvN" class="grow" placeholder="Nome do universo"><select id="nvS">${st('estavel')}</select><button class="pri" id="nvB">Criar</button></div>
+    <h2>Histórico de mudanças</h2><div class="card scroll"><table>${D.universo_historico.map(h => `<tr><td>${fmt(h.em)}</td><td>${esc(h.universo_nome)}</td><td>${h.status_antigo ? STATUS[h.status_antigo] + ' → ' : 'criado como '}<strong>${STATUS[h.status_novo]}</strong></td></tr>`).join('') || '<tr><td>Sem mudanças ainda.</td></tr>'}</table></div>`;
+  },
+
+  config() {
+    return `<h2>Pontos da ficha — ${esc(campNome())}</h2><div class="card row"><span>Limite de pontos por personagem:</span><input id="cfL" type="number" value="${(D.campanhas.find(c => c.id === camp) || {}).limite_pontos}" style="width:80px"><button class="pri" id="cfLB">Salvar</button></div>
+    <h2>Senha do administrador</h2><div class="card row"><input id="cfS" type="password" class="grow" placeholder="nova senha (mín. 6)" autocomplete="new-password"><button class="pri" id="cfSB">Trocar</button></div>`;
+  },
+};
+
+// Ajudante: pega valores dos campos [data-f] de um card
+const campos = (el) => { const o = {}; el.querySelectorAll('[data-f]').forEach(i => o[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value); return o; };
+const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+async function fazer(p, ok, msg) { if (await p) { aviso(msg || 'Salvo!'); await recarregar(); } }
+
+const BIND = {
+  contas() {
+    $('#nuB').onclick = () => fazer(adm('admin_criar_usuario', { p_usuario: $('#nuU').value, p_senha: $('#nuS').value }), 0, 'Conta criada');
+    document.querySelectorAll('[data-u]').forEach(c => c.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const id = c.dataset.u, nome = D.usuarios.find(u => u.id === id).usuario;
+      if (b.dataset.a === 'senha') { const s = prompt(`Nova senha para ${nome}:`); if (s) fazer(adm('admin_reset_senha', { p_usuario: id, p_nova: s }), 0, 'Senha redefinida'); }
+      if (b.dataset.a === 'nome') { const n = prompt('Novo nome de usuário:', nome); if (n) fazer(adm('admin_renomear_usuario', { p_usuario: id, p_novo: n }), 0, 'Renomeado'); }
+      if (b.dataset.a === 'del' && confirm(`Excluir a conta "${nome}"? Os personagens ficam livres (as fichas permanecem).`)) fazer(adm('admin_excluir_usuario', { p_usuario: id }), 0, 'Conta excluída');
+    }));
+  },
+
+  personagens() {
+    $('#npB').onclick = () => fazer(adm('admin_salvar_personagem', { p_id: $('#npId').value || slug($('#npNome').value), p_campanha: camp, p_nome: $('#npNome').value, p_img: $('#npImg').value, p_ordem: D.personagens.length + 1, p_ativo: true }), 0, 'Personagem criado');
+    document.querySelectorAll('[data-p]').forEach(c => {
+      const id = c.dataset.p, p = D.personagens.find(x => x.id === id), box = c.querySelector('[data-box]');
+      c.querySelector('select[data-a=dono]').onchange = (e) => fazer(adm('admin_vincular', { p_personagem: id, p_usuario: e.target.value || null }), 0, 'Vínculo atualizado');
+      c.querySelector('[data-a=del]').onclick = () => confirm(`Excluir "${p.nome}" (ficha incluída)?`) && fazer(adm('admin_excluir_personagem', { p_id: id }), 0, 'Excluído');
+      c.querySelector('[data-a=edit]').onclick = () => {
+        box.style.display = box.style.display === 'none' ? '' : 'none';
+        box.innerHTML = `<div class="row"><input class="grow" data-f="nome" value="${esc(p.nome)}"><input class="grow" data-f="img" value="${esc(p.img)}"><input type="number" data-f="ordem" value="${p.ordem}" style="width:70px"><label><input type="checkbox" data-f="ativo" ${p.ativo ? 'checked' : ''}> visível</label><button class="pri">Salvar</button></div>`;
+        box.querySelector('button').onclick = () => { const f = campos(box); fazer(adm('admin_salvar_personagem', { p_id: id, p_campanha: p.campanha, p_nome: f.nome, p_img: f.img, p_ordem: +f.ordem || 0, p_ativo: f.ativo })); };
+      };
+      c.querySelector('[data-a=ficha]').onclick = () => {
+        box.style.display = box.style.display === 'none' ? '' : 'none';
+        box.innerHTML = `<div class="sheet">${D.pericias.map(s => `<label>${esc(s.nome)}<input type="number" min="0" data-f="${s.id}" value="${(p.ficha || {})[s.id] || 0}"></label>`).join('')}</div>
+          <div class="row" style="margin-top:8px"><span class="mut" data-soma></span><button class="pri">Salvar ficha</button></div>`;
+        const soma = () => box.querySelector('[data-soma]').textContent = `Soma: ${[...box.querySelectorAll('[data-f]')].reduce((a, i) => a + (+i.value || 0), 0)} (limite dos jogadores nesta campanha: ${(D.campanhas.find(c => c.id === p.campanha) || {}).limite_pontos}; o mestre pode passar)`;
+        box.querySelectorAll('[data-f]').forEach(i => i.oninput = soma); soma();
+        box.querySelector('button').onclick = () => { const f = campos(box); Object.keys(f).forEach(k => f[k] = +f[k] || 0); fazer(adm('admin_salvar_ficha', { p_personagem: id, p_atributos: f }), 0, 'Ficha salva'); };
+      };
+    });
+  },
+
+  rolagens() {
+    $('#rlAll').onclick = () => confirm('Apagar TODO o histórico de rolagens?') && fazer(adm('admin_apagar_rolagens', {}), 0, 'Histórico apagado');
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => fazer(adm('admin_apagar_rolagens', { p_id: +b.dataset.del }), 0, 'Apagada'));
+    $('#rmBtn').onclick = () => fazer(adm('admin_inserir_rolagem', { p_personagem: $('#rmP').value, p_lados: +$('#rmL').value, p_resultado: +$('#rmR').value, p_bonus: +$('#rmB').value || 0 }), 0, 'Rolagem registrada');
+  },
+
+  contador() {
+    $('#ncB').onclick = () => fazer(adm('admin_salvar_contador', { p_campanha: 'rpg2', p_chave: $('#ncK').value || slug($('#ncN').value), p_nome: $('#ncN').value, p_valor: +$('#ncV').value || 0, p_descricao: '', p_visivel: true }), 0, 'Contador criado');
+    document.querySelectorAll('[data-c]').forEach(c => {
+      const k = c.dataset.c;
+      c.querySelectorAll('[data-d]').forEach(b => b.onclick = () => fazer(adm('admin_ajustar_contador', { p_chave: k, p_delta: +b.dataset.d }), 0, 'Atualizado'));
+      c.querySelector('[data-a=save]').onclick = () => { const f = campos(c); fazer(adm('admin_salvar_contador', { p_campanha: 'rpg2', p_chave: k, p_nome: f.nome, p_valor: +f.valor || 0, p_descricao: f.descricao, p_visivel: f.visivel })); };
+      c.querySelector('[data-a=del]').onclick = () => confirm('Excluir este contador?') && fazer(adm('admin_excluir_contador', { p_chave: k }), 0, 'Excluído');
+    });
+  },
+
+  universos() {
+    $('#nvB').onclick = () => fazer(adm('admin_salvar_universo', { p_campanha: 'rpg2', p_id: null, p_nome: $('#nvN').value, p_descricao: '', p_status: $('#nvS').value, p_colide_com: null, p_ordem: D.universos.length + 1, p_visivel: true }), 0, 'Universo criado');
+    document.querySelectorAll('[data-id]').forEach(c => {
+      const id = c.dataset.id;
+      c.querySelector('[data-a=save]').onclick = () => { const f = campos(c); fazer(adm('admin_salvar_universo', { p_campanha: 'rpg2', p_id: id, p_nome: f.nome, p_descricao: f.descricao, p_status: f.status, p_colide_com: f.colide || null, p_ordem: +f.ordem || 0, p_visivel: f.visivel })); };
+      c.querySelector('[data-a=del]').onclick = () => confirm('Excluir este universo?') && fazer(adm('admin_excluir_universo', { p_id: id }), 0, 'Excluído');
+    });
+  },
+
+  config() {
+    $('#cfLB').onclick = () => fazer(adm('admin_config', { p_campanha: camp, p_limite_pontos: +$('#cfL').value }), 0, 'Limite atualizado');
+    $('#cfSB').onclick = async () => { if (await adm('admin_trocar_senha', { p_nova: $('#cfS').value }, 'Senha trocada')) $('#cfS').value = ''; };
+  },
+};
+
+if (tok) abrir();
+</script>
+</body>
+</html>
+
