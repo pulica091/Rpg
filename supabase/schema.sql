@@ -473,7 +473,7 @@ begin
     insert into admin_tentativas default values;
     return jsonb_build_object('ok', false, 'erro', 'Senha de administrador incorreta.');
   end if;
-  delete from admin_tentativas;
+  delete from admin_tentativas where true;
   delete from admin_sessoes where expira_em < now();
   t := encode(extensions.gen_random_bytes(32), 'hex');
   insert into admin_sessoes (token) values (t);
@@ -625,7 +625,7 @@ create or replace function admin_apagar_rolagens(p_token text, p_id bigint defau
 language plpgsql security definer set search_path = public as $$
 begin
   perform _exige_admin(p_token);
-  if p_id is null then delete from rolagens; else delete from rolagens where id = p_id; end if;
+  if p_id is null then delete from rolagens where true; else delete from rolagens where id = p_id; end if;
   return jsonb_build_object('ok', true);
 end $$;
 
