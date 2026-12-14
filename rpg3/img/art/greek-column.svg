@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 1000" preserveAspectRatio="none">
+<defs><linearGradient id="marble" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#aaa995"/><stop offset=".13" stop-color="#f4f0df"/><stop offset=".34" stop-color="#c8c4b4"/><stop offset=".53" stop-color="#fffceb"/><stop offset=".78" stop-color="#b7b5a8"/><stop offset=".94" stop-color="#ece8d9"/><stop offset="1" stop-color="#8c8d80"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fae8ab"/><stop offset=".5" stop-color="#bf8c38"/><stop offset="1" stop-color="#f1d68c"/></linearGradient></defs>
+<!-- Capitel coríntio: folhas de acanto e volutas gregas -->
+<path d="M24 15h192v15H24z" fill="url(#gold)" stroke="#fff5d5" stroke-width="3"/>
+<path d="M35 31h170v25H35z" fill="url(#marble)" stroke="#ae893d" stroke-width="3"/>
+<path d="M44 52c-4-22 8-40 25-40 15 0 22 13 15 23-5 7-15 5-15-2 0-5 7-8 11-4M196 52c4-22-8-40-25-40-15 0-22 13-15 23 5 7 15 5 15-2 0-5-7-8-11-4" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+<path d="M51 76c-10-25-4-46 12-54 2 17 8 27 18 31-3-24 6-43 19-49 2 22 7 36 18 45 11-9 16-23 18-45 13 6 22 25 19 49 10-4 16-14 18-31 16 8 22 29 12 54" fill="#d6d2c2" stroke="#a88949" stroke-width="4"/>
+<path d="M64 65 83 45m-10 28 22-27m-7 31 21-28m49 16-19-20m10 32-22-27m7 31-21-28" stroke="#fffdf4" stroke-width="4" opacity=".85"/>
+<path d="M19 79h202v25H19z" fill="url(#marble)" stroke="url(#gold)" stroke-width="4"/>
+<!-- Fuste estriado, alto e de mármore claro -->
+<path d="M39 104h162v814H39z" fill="url(#marble)" stroke="#9d8b5b" stroke-width="4"/>
+<path d="M55 112v795m19-795v795m19-795v795m19-795v795m19-795v795m19-795v795m19-795v795m19-795v795" stroke="#fffdf2" stroke-opacity=".78" stroke-width="5"/>
+<path d="M67 109v802m19-802v802m19-802v802m19-802v802m19-802v802m19-802v802m19-802v802" stroke="#969485" stroke-opacity=".5" stroke-width="3"/>
+<path d="M39 119h162M39 907h162" stroke="url(#gold)" stroke-width="6"/>
+<!-- Base ática com toro, escócia e plinto -->
+<path d="M30 918h180v20H30z" fill="url(#marble)" stroke="url(#gold)" stroke-width="4"/>
+<path d="M39 938c0-15 18-20 38-20h86c20 0 38 5 38 20s-18 22-38 22H77c-20 0-38-7-38-22Z" fill="url(#marble)" stroke="#a88949" stroke-width="4"/>
+<path d="M22 958h196v23H22z" fill="url(#marble)" stroke="url(#gold)" stroke-width="4"/>
+<path d="M11 981h218v19H11z" fill="url(#gold)" stroke="#fff1c5" stroke-width="3"/>
+</svg>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8"><script src="js/trava-admin.js"></script>
+  <!-- Aplica o tema salvo (claro/escuro) ANTES da página desenhar, para não
+       piscar o tema errado por uma fração de segundo ao carregar. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('rpg-theme');
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dados — RPG III · Dias de um Passado Esquecido</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/rpg3-forms.css">
+  <link rel="stylesheet" href="css/rpg3-identity.css">
+</head>
+<body>
+
+  <nav class="site-nav"><div class="container"></div></nav>
+
+  <header class="rpg3-title dados-title"><div class="container"><span class="eyebrow">Mesa de jogo</span><h1 data-text="Rodar Dados">Rodar Dados</h1><p>Que o acaso decida o que a memória não alcança.</p></div></header>
+
+  <div class="rpg3-stars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <section class="dice-section rpg3-page" style="padding-top:12px;">
+        <div class="container">
+      <div class="dice-wrap">
+        <div class="dice-box reveal">
+          <div class="dice-result" id="dado">🎲</div>
+          <div class="dice-sides" id="dado-sides">Escolha um dado</div>
+          <div class="dice-buttons">
+            <button class="btn" data-sides="6">D6</button>
+            <button class="btn" data-sides="12">D12</button>
+            <button class="btn" data-sides="20">D20</button>
+            <button class="btn" data-sides="100">D100</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           PERSONAGEM + ATRIBUTO — só aparece pra quem está logado (ficha.html)
+           e tem pelo menos um personagem marcado como "jogando agora".
+           ===================================================================== -->
+      <div class="dice-extra reveal" id="diceCharPanel" style="display:none;">
+        <p class="dice-extra-title">Rodar com personagem</p>
+        <div class="dice-extra-row">
+          <p class="field-label">Personagem</p>
+          <button type="button" class="btn dice-char-picker" id="btnEscolherPersonagemDado" aria-haspopup="true">
+            <span class="dice-char-picker-avatar" id="diceCharPickerAvatar"></span>
+            <span class="dice-char-picker-name" id="diceCharPickerName">Escolher personagem</span>
+            <span class="dice-char-picker-chevron">☰</span>
+          </button>
+        </div>
+        <div class="dice-extra-row">
+          <p class="field-label">Perícia</p>
+          <select id="diceAttrSelect">
+            <option value="">Nenhuma perícia</option>
+          </select>
+        </div>
+        <div class="dice-breakdown" id="diceBreakdown" style="display:none;"></div>
+      </div>
+      <p class="dice-login-hint" id="diceLoginHint">
+        Quer somar o valor de uma perícia ao dado? <a href="ficha.html" style="color:var(--gold-soft); text-decoration:underline;">Entre na sua ficha</a> e vincule um personagem à sua conta.
+      </p>
+
+      <!-- Mascote/gif original, mantido -->
+      <div style="text-align:center; margin-top:32px;" class="reveal">
+        <img class="mascot-frame" src="../rpg1/img/banguela.gif" alt="Mascote" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       GAVETA LATERAL — escolher, entre os personagens "jogando agora",
+       qual vai rodar o dado. Só é usada por quem está logado na Ficha e
+       tem pelo menos um personagem ativo (ver js/dados.js).
+       ===================================================================== -->
+  <div class="acc-overlay" id="diceCharOverlay"></div>
+  <aside class="acc-drawer" id="diceCharDrawer" aria-hidden="true">
+    <div class="acc-drawer-head">
+      <h3>Escolher personagem</h3>
+      <button class="acc-close" id="btnFecharDiceDrawer" aria-label="Fechar menu">✕</button>
+    </div>
+    <div class="acc-drawer-body">
+      <p class="acc-block-hint">Selecione com qual dos seus personagens vinculados você quer rodar o dado.</p>
+      <div class="dice-char-drawer-grid" id="diceCharDrawerGrid"><!-- preenchido via JS --></div>
+    </div>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <hr class="gold-rule">
+      <p class="quote">"Que a sorte esteja do seu lado — ou não."</p>
+      <ul class="footer-links"></ul>
+      <p class="footer-credit">RPG III · Dias de um Passado Esquecido</p>
+    </div>
+  </footer>
+  <button id="btnTopo" aria-label="Voltar ao topo">▲</button>
+
+  <script src="js/main.js"></script>
+  <script src="../supabase-config.js"></script>
+  <script src="js/campanha.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/roster-data.js"></script>
+  <script src="js/skills-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/rpg3-shell.js"></script>
+</body>
+</html>

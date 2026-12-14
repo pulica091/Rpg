@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 1000" fill="none">
+ <defs><linearGradient id="cloth" x1=".1" y1=".05" x2=".8" y2=".9"><stop stop-color="#385f43"/><stop offset=".34" stop-color="#17432f"/><stop offset=".68" stop-color="#0e3325"/><stop offset="1" stop-color="#1d4933"/></linearGradient><linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#80a07a" stop-opacity=".55"/><stop offset="1" stop-color="#0a231b" stop-opacity=".05"/></linearGradient><linearGradient id="trim"><stop stop-color="#f0d58e"/><stop offset=".48" stop-color="#bd8730"/><stop offset="1" stop-color="#f4cf72"/></linearGradient></defs>
+ <!-- Ombro preso fora da página; o tecido cai com um movimento largo e natural. -->
+ <path d="M72-20h194c-2 88 49 130 105 196 44 52 38 119 18 185-22 74-20 147 10 235 32 94 18 201-30 290-42 78-105 130-184 151-58-78-135-139-183-220-44-75-30-162 1-245 34-92 27-185-2-269-29-86-35-160 11-223 34-47 57-68 60-100Z" fill="url(#cloth)" stroke="url(#trim)" stroke-width="10"/>
+ <path d="M80 0c34 86 58 175 45 276-12 97-38 172-35 263 4 116 93 230 183 346M248 4c-28 109-13 185 31 277 42 88 58 159 38 246-23 101-3 203-95 332M325 39c-8 104 36 147 61 205 28 66-3 142-19 212-23 105 48 214-46 379" stroke="url(#fold)" stroke-width="23" stroke-linecap="round"/>
+ <path d="M74 4c24 96 49 187 33 271-17 92-47 178-39 269 10 108 100 219 198 331M261 16c-28 104-8 181 34 269 44 94 55 158 33 251-22 97 0 188-88 319" stroke="#e8e2d2" stroke-opacity=".42" stroke-width="5"/>
+ <path d="M84 26c26 38 58 58 99 68 42 11 85 8 131-1M104 64c29 33 59 49 91 56" stroke="#f1e8d5" stroke-width="11" stroke-linecap="round"/>
+ <path d="m204 51 18 19 25-7-10 23 14 22-27-4-17 20-5-27-25-13 25-6 2-27Z" fill="#e09b46" stroke="url(#trim)" stroke-width="5"/>
+ <path d="M58 130c17 14 32 24 53 32m-83 380c29 8 53 18 77 34m151 254c39-2 72-11 108-28" stroke="url(#trim)" stroke-width="5" opacity=".88"/>
+ <path d="M33 288c14 17 26 33 37 55m-49 99 40 7m258 321 53-14" stroke="#f0d58e" stroke-width="4" opacity=".76" stroke-linecap="round"/>
+</svg>

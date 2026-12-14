@@ -1,0 +1,420 @@
+/* =======================================================================
+   FICHA DE PERSONAGEM — conta local, vínculo e atributos
+   (novo — página ficha.html)
+   ======================================================================= */
+
+/* --- Campos de formulário (login/cadastro/ficha/cadastro de personagem) */
+.field-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 14px 0 6px;
+}
+.field-label:first-child { margin-top: 0; }
+
+input[type="text"], input[type="password"], input[type="number"], select {
+  width: 100%;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 11px 12px;
+  border-radius: 3px;
+  transition: border-color 0.2s ease;
+}
+input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:focus, select:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+select { cursor: pointer; }
+
+.btn-gold { background: var(--gold); color: var(--stone-black); border-color: var(--gold); }
+.btn-gold:hover { background: var(--gold-soft); border-color: var(--gold-soft); color: var(--stone-black); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn:disabled:hover { border-color: var(--border); color: var(--text); }
+
+/* --- Caixa de login / cadastro ----------------------------------------- */
+.auth-box {
+  max-width: 420px;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 3px;
+  padding: 28px 26px;
+}
+.auth-tabs { display: flex; gap: 6px; margin-bottom: 20px; }
+.auth-tab {
+  flex: 1;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.auth-tab.is-active { color: var(--gold-soft); border-color: var(--gold); }
+.auth-form .btn { width: 100%; margin-top: 18px; }
+.auth-hint { font-size: 0.82rem; color: var(--text-dim); margin: 10px 0 0; }
+.auth-msg { min-height: 1.2em; font-size: 0.84rem; color: var(--jewel); margin: 10px 0 0; }
+.auth-msg.is-error { color: var(--wine); }
+
+/* --- Barra "logado como ___" + botão do menu --------------------------- */
+.account-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 14px 18px;
+  border-radius: 3px;
+  margin-bottom: 32px;
+}
+.account-hello { margin: 0; font-size: 0.92rem; color: var(--text-dim); }
+.account-hello strong { color: var(--gold-soft); }
+
+/* --- Grade de personagens (seleção de quem está jogando) ----------------
+   Cartões maiores e mais "quadrados" (v2): a coluna mínima subiu de
+   140px pra 220px e a foto agora é um quadrado arredondado (não mais
+   um círculo pequeno), ocupando quase a largura toda do cartão. */
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.char-grid-empty { color: var(--text-dim); grid-column: 1 / -1; }
+
+.char-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 18px 16px 22px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  transition: border-color 0.2s ease;
+}
+.char-card.is-active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+
+.char-avatar {
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+  padding: 0;
+  cursor: pointer;
+  background: var(--bg-alt);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+/* object-position joga o recorte da foto pra perto do topo — é onde o
+   rosto costuma estar, mesmo em fotos de corpo inteiro — em vez do
+   recorte padrão (centro), que cortava a cabeça de fora em várias fotos. */
+.char-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.char-avatar:hover { transform: scale(1.03); }
+.char-card.is-active .char-avatar { border-color: var(--gold); }
+
+.char-name { margin: 0; font-family: var(--font-display); font-size: 1.05rem; }
+.char-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.char-card.is-active .char-tag { color: var(--gold-soft); }
+.char-edit-btn { font-size: 0.74rem; padding: 8px 14px; margin-top: 4px; }
+
+/* --- Cartão de edição da ficha ------------------------------------------ */
+.sheet-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 3px;
+  padding: 26px 24px;
+  max-width: 640px;
+}
+.sheet-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 12px; margin-bottom: 18px; }
+.sheet-head > div { min-width: 0; }
+.sheet-head h3 { margin: 2px 0 0; overflow-wrap: break-word; }
+.attr-counter {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.attr-counter.is-full { color: var(--wine); border-color: var(--wine); }
+
+/* Lista fixa de perícias (v2): cada linha é uma perícia da ficha-padrão
+   (ver js/skills-data.js), com um "contador" +/- em vez de campos de
+   nome/valor livres — a soma de todas não pode passar de LIMITE_PONTOS_FICHA. */
+.attr-rows { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; max-height: 480px; overflow-y: auto; padding-right: 2px; }
+.attr-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.attr-label { font-size: 0.86rem; }
+.attr-stepper { display: flex; align-items: center; gap: 6px; }
+.attr-step-btn {
+  width: 28px; height: 28px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  line-height: 1;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.attr-step-btn:hover { color: var(--gold-soft); border-color: var(--gold); }
+.attr-step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.attr-step-btn:disabled:hover { color: var(--text); border-color: var(--border); }
+/* Especificidade extra (.attr-row .attr-valor) de propósito: a regra
+   genérica input[type="number"] (mais específica que uma classe sozinha)
+   senão ganhava e destruía a largura/o padding compactos daqui. */
+.attr-row .attr-valor {
+  width: 42px;
+  text-align: center;
+  padding: 6px 2px;
+  -moz-appearance: textfield;
+}
+.attr-valor::-webkit-outer-spin-button,
+.attr-valor::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.sheet-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.sheet-msg { font-size: 0.84rem; color: var(--jewel); }
+.sheet-msg.is-error { color: var(--wine); }
+.sheet-limit-note { margin: 14px 0 0; font-size: 0.76rem; color: var(--text-dim); }
+
+/* --- Gaveta lateral do menu da conta ------------------------------------ */
+.acc-overlay {
+  position: fixed; inset: 0;
+  background: rgba(6,8,14,0.55);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 380;
+}
+.acc-overlay.open { opacity: 1; pointer-events: auto; }
+
+.acc-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: min(360px, 88vw);
+  background: var(--bg);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -18px 0 40px rgba(0,0,0,0.35);
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  z-index: 390;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.acc-drawer.open { transform: translateX(0); }
+
+.acc-drawer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+.acc-drawer-head h3 { margin: 0; }
+.acc-close {
+  background: none; border: 1px solid var(--border); color: var(--text);
+  width: 32px; height: 32px; border-radius: 3px; cursor: pointer;
+}
+.acc-close:hover { border-color: var(--gold); color: var(--gold); }
+
+.acc-drawer-body { padding: 4px 20px 32px; }
+.acc-block { padding: 18px 0; border-bottom: 1px solid var(--border); }
+.acc-block:last-child { border-bottom: none; }
+.acc-block-title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 12px;
+}
+.acc-block-hint { font-size: 0.8rem; color: var(--text-dim); margin: 0 0 12px; }
+
+.acc-nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.acc-nav-list a {
+  display: block; padding: 9px 4px;
+  font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-dim);
+}
+.acc-nav-list a:hover, .acc-nav-list a.active { color: var(--gold-soft); }
+
+.acc-account-name { font-family: var(--font-display); font-size: 1.05rem; margin: 0 0 12px; }
+.acc-block-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.acc-link-row { display: flex; gap: 8px; }
+.acc-link-row select { flex: 1; }
+
+.acc-linked-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.acc-linked-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.88rem; }
+.acc-linked-list li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-linked-empty { color: var(--text-dim); font-size: 0.86rem; }
+.acc-unlink-btn {
+  background: none; border: 1px solid var(--border); color: var(--text-dim);
+  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 5px 8px; border-radius: 3px; cursor: pointer; white-space: nowrap;
+}
+.acc-unlink-btn:hover { color: var(--wine); border-color: var(--wine); }
+
+.acc-toggle-form {
+  background: none; border: none; color: var(--gold-soft);
+  font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase;
+  cursor: pointer; padding: 0;
+}
+.acc-new-char-form { margin-top: 14px; }
+.acc-new-char-form code { font-family: var(--font-mono); background: var(--surface-2); padding: 1px 5px; border-radius: 2px; }
+
+/* =======================================================================
+   DADOS — extensão pra usar personagem + atributo (ficha.js / auth.js)
+   ======================================================================= */
+.dice-extra {
+  max-width: 420px;
+  margin: 22px auto 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 3px;
+  padding: 20px 22px;
+}
+.dice-extra-title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 12px;
+}
+.dice-extra-row + .dice-extra-row { margin-top: 12px; }
+.dice-breakdown {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+.dice-breakdown strong { color: var(--gold-soft); font-size: 1.1rem; }
+.dice-login-hint { max-width: 420px; margin: 22px auto 0; text-align: center; color: var(--text-dim); font-size: 0.86rem; }
+
+/* --- Botão "Escolher personagem" (abre a gaveta lateral) + gaveta ------- */
+.dice-char-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+.dice-char-picker-avatar {
+  width: 30px; height: 30px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--bg-alt);
+  border: 1px solid var(--border-strong);
+}
+.dice-char-picker-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.dice-char-picker-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dice-char-picker-chevron { flex: none; color: var(--text-dim); }
+
+.dice-char-drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 14px;
+}
+.dice-char-drawer-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-body);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.2s ease;
+}
+.dice-char-drawer-item.is-selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+.dice-char-drawer-avatar {
+  width: 64px; height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+}
+.dice-char-drawer-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.dice-char-drawer-name { font-size: 0.8rem; color: var(--text); }
+
+/* =======================================================================
+   RESPONSIVIDADE — telas pequenas (celular)
+   O resto do arquivo já é mobile-first, mas os componentes novos da
+   Ficha/Dados (grade de personagens, linhas de perícia, seletor de
+   personagem do dado, gavetas) foram desenhados pensando em telas
+   maiores primeiro — aqui a gente aperta o layout pra caber bem numa
+   tela de celular comum (até 480px de largura).
+   ======================================================================= */
+@media (max-width: 480px) {
+  /* Grade de personagens: 2 colunas quadradas em vez de 1 coluna gigante. */
+  .char-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+  .char-card { padding: 12px 10px 16px; gap: 8px; }
+  .char-name { font-size: 0.9rem; }
+  .char-edit-btn { width: 100%; }
+
+  /* Cartão da ficha: menos respiro nas bordas, sem sobrar espaço morto. */
+  .sheet-card { padding: 18px 16px; }
+  .attr-rows { max-height: 56vh; }
+  .attr-row { padding: 7px 8px; gap: 6px; }
+  .attr-label { font-size: 0.82rem; }
+  .attr-step-btn { width: 26px; height: 26px; }
+  .sheet-actions { gap: 10px; }
+  .sheet-actions .btn { flex: 1; text-align: center; }
+
+  /* Painel "rodar com personagem" e gavetas laterais: menos padding. */
+  .dice-extra { padding: 16px 14px; }
+  .acc-drawer-body { padding: 4px 14px 28px; }
+  .dice-char-drawer-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+  .dice-char-drawer-avatar { width: 52px; height: 52px; }
+
+  /* Barra de conta: empilha em vez de espremer os dois lados. */
+  .account-bar { flex-direction: column; align-items: stretch; text-align: center; }
+  .account-bar .btn { width: 100%; }
+
+  /* Vincular personagem: campo + botão empilhados, mais fáceis de tocar. */
+  .acc-link-row { flex-direction: column; }
+  .acc-link-row .btn { width: 100%; }
+}

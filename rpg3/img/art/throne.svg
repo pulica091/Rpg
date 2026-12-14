@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -70 480 570" fill="none">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6e0a2"/><stop offset=".5" stop-color="#c58d34"/><stop offset="1" stop-color="#f0a850"/></linearGradient>
+<linearGradient id="cape" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1d6a43"/><stop offset="1" stop-color="#082a1a"/></linearGradient>
+<linearGradient id="tunic" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#0f5a37"/><stop offset=".5" stop-color="#26a066"/><stop offset="1" stop-color="#0f5a37"/></linearGradient>
+<linearGradient id="hood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2a8a58"/><stop offset=".6" stop-color="#145a3a"/><stop offset="1" stop-color="#0a3322"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f4ea"/><stop offset=".45" stop-color="#b9bcb4"/><stop offset="1" stop-color="#6d726e"/></linearGradient>
+<linearGradient id="ivory" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#b5ae98"/><stop offset=".4" stop-color="#fffdf4"/><stop offset="1" stop-color="#bdb6a0"/></linearGradient>
+<radialGradient id="fur" cx=".4" cy=".35" r=".7"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#cfc8b4"/></radialGradient>
+<linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#27503a"/><stop offset="1" stop-color="#0d1a12"/></linearGradient>
+<radialGradient id="aura" cx=".5" cy=".4" r=".55"><stop stop-color="#e8a043" stop-opacity=".5"/><stop offset="1" stop-color="#e8a043" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop stop-color="#fff2c0"/><stop offset=".4" stop-color="#ffab3d"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="220" cy="190" rx="232" ry="256" fill="url(#aura)"/>
+<!-- encosto monumental -->
+<path d="M62 478V150Q62 28 220 20Q378 28 378 150V478Z" fill="url(#back)" stroke="url(#gold)" stroke-width="6"/>
+<path d="M84 478V152Q84 50 220 44Q356 50 356 152V478" stroke="#e8e2d2" stroke-opacity=".55" stroke-width="3"/>
+<path d="M104 478V158Q104 74 220 66Q336 74 336 158V478" stroke="url(#gold)" stroke-opacity=".6" stroke-width="2"/>
+<path d="M196 20q24-40 48 0" stroke="url(#gold)" stroke-width="5"/><circle cx="220" cy="-4" r="8" fill="url(#gold)"/><path d="M220-12v-30M205-30h30" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+<g stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round"><path d="M62 150c-30 6-40 28-34 52M378 150c30 6 40 28 34 52"/><circle cx="26" cy="206" r="6"/><circle cx="414" cy="206" r="6"/></g>
+<rect x="14" y="236" width="34" height="242" fill="url(#ivory)"/><rect x="392" y="236" width="34" height="242" fill="url(#ivory)"/>
+<rect x="8" y="228" width="46" height="12" fill="url(#gold)"/><rect x="386" y="228" width="46" height="12" fill="url(#gold)"/>
+<!-- capa -->
+<path d="M150 190C90 230 64 330 70 440l-6 30h312l-6-30c6-110-20-210-80-250Z" fill="url(#cape)" stroke="url(#gold)" stroke-width="3"/>
+<path d="M120 250c-14 60-16 130-8 214M160 232c-18 70-22 150-14 232M320 250c14 60 16 130 8 214M280 232c18 70 22 150 14 232" stroke="#000" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>
+<path d="M70 440q150 20 300 0" stroke="url(#gold)" stroke-width="3"/>
+<!-- braços do trono -->
+<path d="M74 344h72v54H74zM294 344h72v54h-72z" fill="#16301f" stroke="url(#gold)" stroke-width="4"/>
+<!-- túnica -->
+<path d="M150 224h140l24 130-14 70H140l-14-70Z" fill="url(#tunic)" stroke="url(#gold)" stroke-width="2.5"/>
+<path d="M196 238h48l12 118h-72Z" fill="url(#ivory)" stroke="url(#gold)" stroke-width="2"/>
+<path d="M220 238v118M204 270h32M200 300h40M198 330h44" stroke="url(#gold)" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M150 224l46 14M290 224l-46 14" stroke="url(#gold)" stroke-width="2.5"/>
+<rect x="150" y="352" width="140" height="16" fill="url(#gold)" stroke="#8a5a1c" stroke-width="1.5"/>
+<circle cx="220" cy="360" r="11" fill="#ff9a2e" stroke="#f6e0a2" stroke-width="3"/><circle cx="220" cy="360" r="4" fill="#fff2c0"/>
+<path d="M140 368h160l22 62H118Z" fill="url(#tunic)" stroke="url(#gold)" stroke-width="2.5"/>
+<path d="M170 368l-8 62M220 368v62M270 368l8 62" stroke="#000" stroke-opacity=".25" stroke-width="3"/>
+<!-- botas -->
+<path d="M156 430h52v34h-60zM232 430h52l8 34h-60z" fill="#0c3322" stroke="url(#gold)" stroke-width="3"/>
+<path d="M148 456h60v8h-66zM232 456h60l6 8h-66z" fill="url(#gold)"/>
+<!-- mangas e manoplas -->
+<path d="M150 226C122 262 108 312 104 366l50 6c2-38 12-80 32-112Z" fill="url(#hood)" stroke="url(#gold)" stroke-width="3"/>
+<path d="M290 226c28 36 42 86 46 140l-50 6c-2-38-12-80-32-112Z" fill="url(#hood)" stroke="url(#gold)" stroke-width="3"/>
+<path d="M102 360h54l-2 20h-50zM284 360h54l-2 20h-50z" fill="url(#gold)" stroke="#8a5a1c" stroke-width="1.5"/>
+<path d="M98 384c0-12 12-18 28-18s30 6 30 18l-4 16h-50Z" fill="url(#steel)" stroke="#4d524f" stroke-width="2.5"/>
+<path d="M284 384c0-12 12-18 28-18s30 6 30 18l-4 16h-50Z" fill="url(#steel)" stroke="#4d524f" stroke-width="2.5"/>
+<path d="M108 390v8M118 388v10M128 388v10M138 390v8M294 390v8M304 388v10M314 388v10M324 390v8" stroke="#4d524f" stroke-width="2" stroke-linecap="round"/>
+<!-- ombreiras -->
+<g><ellipse cx="146" cy="226" rx="40" ry="26" fill="url(#hood)" stroke="url(#gold)" stroke-width="3.5"/><ellipse cx="146" cy="226" rx="26" ry="15" stroke="url(#gold)" stroke-width="2" stroke-opacity=".8"/><circle cx="146" cy="226" r="7" fill="#ff9a2e" stroke="#f6e0a2" stroke-width="2"/></g>
+<g><ellipse cx="294" cy="226" rx="40" ry="26" fill="url(#hood)" stroke="url(#gold)" stroke-width="3.5"/><ellipse cx="294" cy="226" rx="26" ry="15" stroke="url(#gold)" stroke-width="2" stroke-opacity=".8"/><circle cx="294" cy="226" r="7" fill="#ff9a2e" stroke="#f6e0a2" stroke-width="2"/></g>
+<!-- gola de pele branca -->
+<g stroke="#cfc8b4" stroke-width="1"><circle cx="158" cy="214" r="13" fill="url(#fur)"/><circle cx="172" cy="232" r="13" fill="url(#fur)"/><circle cx="192" cy="242" r="13" fill="url(#fur)"/><circle cx="214" cy="246" r="13" fill="url(#fur)"/><circle cx="236" cy="246" r="13" fill="url(#fur)"/><circle cx="258" cy="242" r="13" fill="url(#fur)"/><circle cx="278" cy="232" r="13" fill="url(#fur)"/><circle cx="292" cy="214" r="13" fill="url(#fur)"/></g>
+<!-- capuz -->
+<path d="M156 214C138 160 148 100 186 70 202 58 212 44 220 24 228 44 238 58 254 70 292 100 302 160 284 214 262 200 240 196 220 196 200 196 178 200 156 214Z" fill="url(#hood)" stroke="url(#gold)" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M178 190C166 150 172 112 198 88 208 80 216 70 220 60 224 70 232 80 242 88 268 112 274 150 262 190 250 182 236 178 220 178 204 178 190 182 178 190Z" fill="#06140d" stroke="url(#gold)" stroke-opacity=".8" stroke-width="2"/>
+<path d="M170 118c-6 22-4 52 6 80M270 118c6 22 4 52-6 80" stroke="#000" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>
+<path d="M212 40q8-20 16 0" stroke="url(#gold)" stroke-width="3"/><circle cx="220" cy="38" r="5" fill="#ff9a2e" stroke="#f6e0a2" stroke-width="2"/>
+<!-- máscara metálica -->
+<path d="M190 108c0-14 12-22 30-22s30 8 30 22l-3 38c-2 14-10 26-27 36-17-10-25-22-27-36Z" fill="url(#steel)" stroke="#40443f" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M220 88v94" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+<path d="M192 112q28-12 56 0" stroke="#4d524f" stroke-width="3" stroke-linecap="round"/>
+<path d="M205 112l8 10M235 112l-8 10" stroke="#4d524f" stroke-width="2" opacity=".7"/>
+<ellipse cx="204" cy="126" rx="13" ry="7" fill="url(#glow)"/><ellipse cx="236" cy="126" rx="13" ry="7" fill="url(#glow)"/>
+<path d="M194 122l20 7v5l-20-6Z M246 122l-20 7v5l20-6Z" fill="#fff6d2" stroke="#b5600c" stroke-width="1.2"/>
+<path d="M216 130l-4 26h16l-4-26" stroke="#4d524f" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M207 164h26" stroke="#2c2f2c" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M210 170h20" stroke="#2c2f2c" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+<g fill="url(#gold)" stroke="#8a5a1c" stroke-width="1"><circle cx="196" cy="118" r="2.6"/><circle cx="244" cy="118" r="2.6"/><circle cx="200" cy="150" r="2.4"/><circle cx="240" cy="150" r="2.4"/></g>
+<path d="M220 20l6 10-6 6-6-6Z" fill="url(#gold)"/>
+<!-- degraus -->
+<path d="M40 468h360v12H40zM18 480h404v12H18z" fill="url(#ivory)" stroke="url(#gold)" stroke-width="2"/>
+</svg>

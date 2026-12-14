@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8"><script src="js/trava-admin.js"></script>
+  <!-- Aplica o tema salvo (claro/escuro) ANTES da página desenhar, para não
+       piscar o tema errado por uma fração de segundo ao carregar. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('rpg-theme');
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPG III — Dias de um Passado Esquecido</title>
+  <meta name="description" content="RPG III — Dias de um Passado Esquecido. Uma realidade majestosa construída sobre lembranças apagadas.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/rpg3-identity.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge"><img src="img/logo-rpg3.jpg" alt="RPG III — Dias de um Passado Esquecido"></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Início</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="campaign-switch" id="campaignSwitch">
+          <button class="campaign-trigger" id="campaignTrigger" aria-haspopup="true" aria-expanded="false">
+            RPG III <span class="chevron">▾</span>
+          </button>
+          <div class="campaign-panel">
+            <a class="campaign-item" href="../rpg1/index.html">
+              <span class="campaign-thumb"><img src="../rpg1/img/logo-rpg1.jpg" alt="RPG I"></span>
+              <span class="campaign-text">
+                <span class="campaign-name">RPG I — Primeiro Dia</span>
+                <span class="campaign-tag">Disponível</span>
+              </span>
+            </a>
+            <a class="campaign-item" href="../rpg2/index.html">
+              <span class="campaign-thumb"><img src="../rpg2/img/logo-rpg2.jpg" alt="RPG II"></span>
+              <span class="campaign-text">
+                <span class="campaign-name">RPG II — Dia do Julgamento Final</span>
+                <span class="campaign-tag">Disponível</span>
+              </span>
+            </a>
+            <a class="campaign-item is-active" href="index.html">
+              <span class="campaign-thumb"><img src="img/logo-rpg3.jpg" alt="RPG III"></span>
+              <span class="campaign-text">
+                <span class="campaign-name">RPG III — Dias de um Passado Esquecido</span>
+                <span class="campaign-tag">Em breve</span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <a href="../downloads.html" class="downloads-link" aria-label="Downloads" title="Downloads">⬇</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Alternar modo claro/escuro">
+          <span class="icon-sun">☀</span><span class="icon-moon">☾</span>
+        </button>
+        <button class="nav-toggle" aria-label="Abrir menu">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero hero--arcane rpg3-cover" aria-label="Capa do RPG III — Dias de um Passado Esquecido"><h1 class="sr-only">RPG III — Dias de um Passado Esquecido</h1></header>
+
+  <main class="rpg3-page">
+    <section class="rpg3-content rpg3-content--wide">
+      <div class="rpg3-hero-layout">
+        <div class="rpg3-ceiling" aria-hidden="true"></div><div class="rpg3-floor" aria-hidden="true"></div>
+        <div class="rpg3-column" aria-hidden="true"></div>
+        <article class="rpg3-home-copy"><div class="cape-float" aria-hidden="true"></div><span class="cloak-clasp" aria-hidden="true"></span>
+          <svg class="cloak" viewBox="0 0 300 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="clCloth" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c6a48"/><stop offset=".45" stop-color="#1b4a32"/><stop offset=".8" stop-color="#103827"/><stop offset="1" stop-color="#1f5238"/></linearGradient>
+<linearGradient id="clTrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d994"/><stop offset=".5" stop-color="#c58d34"/><stop offset="1" stop-color="#f4a44d"/></linearGradient>
+<clipPath id="clClip"><path d="M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0 L300 1000 L300 0 Z"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0 L300 1000 L300 0 Z;M266 0 Q255.2 71.4 228.0 142.9 Q219.4 214.3 190.0 285.7 Q172.3 357.1 152.0 428.6 Q120.3 500.0 114.0 571.4 Q77.6 642.9 76.0 714.3 Q52.2 785.7 38.0 857.1 Q34.8 928.6 0.0 1000.0 L300 1000 L300 0 Z;M266 0 Q238.8 71.4 228.0 142.9 Q208.4 214.3 190.0 285.7 Q182.4 357.1 152.0 428.6 Q148.0 500.0 114.0 571.4 Q98.5 642.9 76.0 714.3 Q42.0 785.7 38.0 857.1 Q-3.2 928.6 0.0 1000.0 L300 1000 L300 0 Z;M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0 L300 1000 L300 0 Z" begin="0s"/></path></clipPath>
+</defs>
+<g class="cloak-sway">
+<path fill="url(#clCloth)" d="M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0 L300 1000 L300 0 Z"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0 L300 1000 L300 0 Z;M266 0 Q255.2 71.4 228.0 142.9 Q219.4 214.3 190.0 285.7 Q172.3 357.1 152.0 428.6 Q120.3 500.0 114.0 571.4 Q77.6 642.9 76.0 714.3 Q52.2 785.7 38.0 857.1 Q34.8 928.6 0.0 1000.0 L300 1000 L300 0 Z;M266 0 Q238.8 71.4 228.0 142.9 Q208.4 214.3 190.0 285.7 Q182.4 357.1 152.0 428.6 Q148.0 500.0 114.0 571.4 Q98.5 642.9 76.0 714.3 Q42.0 785.7 38.0 857.1 Q-3.2 928.6 0.0 1000.0 L300 1000 L300 0 Z;M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0 L300 1000 L300 0 Z" begin="0s"/></path>
+<g clip-path="url(#clClip)"><path fill="none" stroke="#071a12" stroke-opacity=".36" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M286 14 Q163.0 500.0 52.0 986"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M286 14 Q163.0 500.0 52.0 986;M286 14 Q180.3 500.0 34.0 986;M286 14 Q145.7 500.0 34.0 986;M286 14 Q163.0 500.0 52.0 986" begin="-0.00s"/></path><path fill="none" stroke="#071a12" stroke-opacity=".36" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M288 14 Q174.3 500.0 99.5 986"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M288 14 Q174.3 500.0 99.5 986;M288 14 Q208.6 500.0 96.4 986;M288 14 Q187.1 500.0 80.1 986;M288 14 Q174.3 500.0 99.5 986" begin="-0.35s"/></path><path fill="none" stroke="#071a12" stroke-opacity=".36" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M290 14 Q198.5 500.0 143.3 986"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M290 14 Q198.5 500.0 143.3 986;M290 14 Q223.8 500.0 157.5 986;M290 14 Q231.7 500.0 137.2 986;M290 14 Q198.5 500.0 143.3 986" begin="-0.70s"/></path><path fill="none" stroke="#071a12" stroke-opacity=".36" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M292 14 Q237.5 500.0 189.2 986"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M292 14 Q237.5 500.0 189.2 986;M292 14 Q234.6 500.0 209.9 986;M292 14 Q265.9 500.0 201.0 986;M292 14 Q237.5 500.0 189.2 986" begin="-1.05s"/></path><path fill="none" stroke="#071a12" stroke-opacity=".36" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M294 14 Q281.9 500.0 241.2 986"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M294 14 Q281.9 500.0 241.2 986;M294 14 Q253.0 500.0 252.8 986;M294 14 Q284.1 500.0 262.0 986;M294 14 Q281.9 500.0 241.2 986" begin="-1.40s"/></path><path fill="none" stroke="#9fc08f" stroke-opacity=".32" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(9 0)" d="M286 14 Q163.0 500.0 52.0 986"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M286 14 Q163.0 500.0 52.0 986;M286 14 Q180.3 500.0 34.0 986;M286 14 Q145.7 500.0 34.0 986;M286 14 Q163.0 500.0 52.0 986" begin="-0.00s"/></path><path fill="none" stroke="#9fc08f" stroke-opacity=".32" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(9 0)" d="M288 14 Q174.3 500.0 99.5 986"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M288 14 Q174.3 500.0 99.5 986;M288 14 Q208.6 500.0 96.4 986;M288 14 Q187.1 500.0 80.1 986;M288 14 Q174.3 500.0 99.5 986" begin="-0.35s"/></path><path fill="none" stroke="#9fc08f" stroke-opacity=".32" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(9 0)" d="M290 14 Q198.5 500.0 143.3 986"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M290 14 Q198.5 500.0 143.3 986;M290 14 Q223.8 500.0 157.5 986;M290 14 Q231.7 500.0 137.2 986;M290 14 Q198.5 500.0 143.3 986" begin="-0.70s"/></path><path fill="none" stroke="#9fc08f" stroke-opacity=".32" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(9 0)" d="M292 14 Q237.5 500.0 189.2 986"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M292 14 Q237.5 500.0 189.2 986;M292 14 Q234.6 500.0 209.9 986;M292 14 Q265.9 500.0 201.0 986;M292 14 Q237.5 500.0 189.2 986" begin="-1.05s"/></path><path fill="none" stroke="#9fc08f" stroke-opacity=".32" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(9 0)" d="M294 14 Q281.9 500.0 241.2 986"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M294 14 Q281.9 500.0 241.2 986;M294 14 Q253.0 500.0 252.8 986;M294 14 Q284.1 500.0 262.0 986;M294 14 Q281.9 500.0 241.2 986" begin="-1.40s"/></path></g>
+<path fill="none" stroke="url(#clTrim)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0;M266 0 Q255.2 71.4 228.0 142.9 Q219.4 214.3 190.0 285.7 Q172.3 357.1 152.0 428.6 Q120.3 500.0 114.0 571.4 Q77.6 642.9 76.0 714.3 Q52.2 785.7 38.0 857.1 Q34.8 928.6 0.0 1000.0;M266 0 Q238.8 71.4 228.0 142.9 Q208.4 214.3 190.0 285.7 Q182.4 357.1 152.0 428.6 Q148.0 500.0 114.0 571.4 Q98.5 642.9 76.0 714.3 Q42.0 785.7 38.0 857.1 Q-3.2 928.6 0.0 1000.0;M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0" begin="0s"/></path>
+<path fill="none" stroke="#e8e2d2" stroke-opacity=".8" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(-9 0)" d="M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0"><animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0.000;0.333;0.667;1.000" values="M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0;M266 0 Q255.2 71.4 228.0 142.9 Q219.4 214.3 190.0 285.7 Q172.3 357.1 152.0 428.6 Q120.3 500.0 114.0 571.4 Q77.6 642.9 76.0 714.3 Q52.2 785.7 38.0 857.1 Q34.8 928.6 0.0 1000.0;M266 0 Q238.8 71.4 228.0 142.9 Q208.4 214.3 190.0 285.7 Q182.4 357.1 152.0 428.6 Q148.0 500.0 114.0 571.4 Q98.5 642.9 76.0 714.3 Q42.0 785.7 38.0 857.1 Q-3.2 928.6 0.0 1000.0;M266 0 Q247.0 71.4 228.0 142.9 Q199.1 214.3 190.0 285.7 Q158.3 357.1 152.0 428.6 Q130.7 500.0 114.0 571.4 Q108.9 642.9 76.0 714.3 Q76.8 785.7 38.0 857.1 Q25.4 928.6 0.0 1000.0" begin="0s"/></path>
+<path d="M0 997H300" stroke="url(#clTrim)" stroke-width="6" vector-effect="non-scaling-stroke"/>
+<rect x="266" y="0" width="34" height="5" fill="#e8e2d2"/>
+</g>
+</svg>
+          <span class="eyebrow">Registro narrativo provisório</span>
+          <h2 data-text="Dias de um Passado Esquecido">Dias de um Passado Esquecido</h2>
+          <p>Esta história se passa em um reino que parece completo. Suas cidades, seus caminhos e suas regras formam uma ordem cuidadosamente construída, onde cada pessoa acredita conhecer o próprio lugar no mundo. No centro dessa ordem está a promessa de estabilidade: tudo possui uma explicação, todo registro tem um destino e cada lembrança parece pertencer a alguém.</p>
+          <p>As lembranças, porém, nem sempre acompanham essa certeza. Em desenhos antigos, fotografias, objetos guardados e relatos incompletos, surgem sinais de vidas que parecem ter sido apagadas. Há páginas em branco onde deveria existir uma história, nomes que provocam reconhecimento sem trazer uma imagem nítida e sonhos que deixam a sensação de uma recordação verdadeira.</p>
+          <p>Alguns recordam fragmentos sem saber de onde vieram. Outros encontram rostos familiares em lugares inesperados. Aos poucos, o passado deixa de ser uma história distante e começa a tocar o presente: uma canção esquecida, uma casa vista pela primeira vez, um gesto que parece ter sido aprendido muito antes do primeiro encontro.</p>
+          <p>O reino se apresenta por meio de salões grandiosos, colunas de pedra clara e símbolos dourados. A arquitetura transmite permanência e autoridade; seus arcos parecem sustentar mais do que o teto, como se também mantivessem de pé a versão oficial do mundo. Cada superfície foi pensada para convencer quem passa de que nada está fora do lugar.</p>
+          <p>Mesmo assim, pequenas falhas aparecem nos limites dessa realidade. Um reflexo demora a acompanhar o movimento. Uma fotografia revela um detalhe que não estava ali antes. Linhas finas atravessam a imagem como vidro sob tensão, e por um instante o cenário parece composto por camadas que não deveriam se tocar.</p>
+          <p>Entre esses sinais, desenhos infantis resistem ao tempo. São traços tortos, figuras sem proporção, casas com janelas enormes e pessoas de mãos dadas sob sóis coloridos. Alguns foram feitos em papel velho; outros parecem ter surgido na margem de documentos impecáveis. Eles não explicam o que aconteceu, mas guardam uma espontaneidade que o restante do reino tenta esconder.</p>
+          <p>Também existem presenças que observam de longe. Silhuetas metálicas recortam o horizonte, altas demais para serem confundidas com uma construção comum. Sua forma lembra sentinelas: imóveis, silenciosas e difíceis de ignorar. Não se sabe o que vigiam, nem se protegem a ordem ou impedem que alguém atravesse seus limites.</p>
+          <p>Os registros desta página começam com os personagens, suas habilidades e suas histórias conhecidas. As informações serão organizadas sem completar lacunas por suposição. Quando um dado ainda não foi revelado, o arquivo o deixa em aberto para que a própria campanha o esclareça.</p>
+          <p>Por enquanto, resta observar com atenção, reunir as peças disponíveis e perguntar o que foi perdido — e quem decidiu que deveria permanecer esquecido. O mundo parece inteiro à primeira vista. As memórias talvez mostrem onde ele começou a se partir.</p>
+        </article>
+      </div>
+      <div class="rpg3-shortcuts" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:32px">
+        <a class="btn btn-gold" href="personagens.html">Conhecer personagens</a><a class="btn" href="dados.html">Rolar dados</a><a class="btn" href="ficha.html">Abrir fichas</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <p class="quote">"Dias de um Passado Esquecido — a próxima campanha, em construção."</p>
+      <ul class="footer-links">
+        <li><a href="index.html">Início</a></li>
+      </ul>
+      <p class="footer-credit">RPG criado por Tio, com participação importante de SMS e Rabesco · 2024–2026</p>
+    </div>
+    <div class="footer-banner">
+      <img src="../rpg1/img/campo-florido.jpg" alt="Campo florido" loading="lazy">
+    </div>
+  </footer>
+  <button id="btnTopo" aria-label="Voltar ao topo">▲</button>
+
+  <script src="js/main.js"></script>
+  <script src="js/rpg3-shell.js"></script>
+</body>
+</html>
+

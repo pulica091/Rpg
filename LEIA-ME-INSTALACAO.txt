@@ -1,0 +1,11 @@
+PACOTE RPG INTEGRADO — V8
+
+Este pacote contém os arquivos completos do site: RPG I, RPG II, RPG III e painel administrativo.
+
+Para instalar no WampServer:
+1. Copie o conteúdo desta pasta para a sua pasta www e substitua os arquivos existentes.
+2. Preserve o arquivo supabase-config.js que já está em www. Ele não está incluído neste ZIP.
+3. A pasta supabase (arquivos de schema e segurança) também não está incluída no ZIP do site.
+4. Para habilitar idade, habilidades e história dos personagens do RPG III na tabela existente public.personagens, execute uma vez o arquivo separado migracao-rpg3-personagens.sql no SQL Editor do Supabase.
+
+RPG I e RPG II permanecem no pacote. Os dados dos personagens do RPG III usam a tabela public.personagens existente; não é criada uma tabela adicional.

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3d994"/><stop offset=".5" stop-color="#c58d34"/><stop offset="1" stop-color="#f0a850"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#cfc8b2"/><stop offset=".5" stop-color="#f1ecdc"/><stop offset="1" stop-color="#cfc8b2"/></linearGradient>
+<linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2f7a52"/><stop offset="1" stop-color="#14412b"/></linearGradient>
+<radialGradient id="leaf" cx=".4" cy=".35" r=".7"><stop stop-color="#5aa06a"/><stop offset="1" stop-color="#1f5a38"/></radialGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop stop-color="#e8a043" stop-opacity=".4"/><stop offset="1" stop-color="#e8a043" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="150" cy="130" r="150" fill="url(#sun)"/>
+<!-- colina -->
+<path d="M0 262Q120 226 240 246T400 236V300H0Z" fill="#1d3a28"/><path d="M0 262Q120 226 240 246T400 236" stroke="url(#gold)" stroke-opacity=".7" stroke-width="2"/>
+<!-- casa -->
+<rect x="70" y="150" width="150" height="100" fill="url(#wall)"/>
+<path d="M54 156 145 78 236 156Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round"/>
+<rect x="186" y="92" width="22" height="42" fill="url(#wall)" stroke="url(#gold)" stroke-width="2"/>
+<path d="M100 250V196h34v54Z" fill="#0f2c1e" stroke="url(#gold)" stroke-width="3"/>
+<g stroke="url(#gold)" stroke-width="3" fill="#0f2c1e"><rect x="158" y="178" width="40" height="34"/><path d="M178 178v34M158 195h40" stroke-width="2"/></g>
+<rect x="158" y="178" width="40" height="34" fill="#f3c46e" opacity=".28"/>
+<path d="M70 250h150" stroke="url(#gold)" stroke-width="4"/>
+<!-- cerca -->
+<g stroke="#e8e2d2" stroke-opacity=".85" stroke-width="4" stroke-linecap="round"><path d="M4 246v-30M28 242v-30M52 240v-30M4 226h48M4 238h48"/></g>
+<!-- caminho -->
+<path d="M117 250c-12 14-30 22-58 34M117 250c10 12 44 22 90 30" stroke="url(#gold)" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+<!-- árvore aparecendo na borda direita -->
+<path d="M382 300c2-60 6-110 4-170M386 190c-24-10-38-30-40-48M388 160c20-8 28-22 30-40" stroke="#3c2d1b" stroke-width="16" stroke-linecap="round"/>
+<path d="M382 300c2-60 6-110 4-170" stroke="url(#gold)" stroke-opacity=".5" stroke-width="2"/>
+<g fill="url(#leaf)" stroke="url(#gold)" stroke-opacity=".7" stroke-width="2">
+<circle cx="372" cy="104" r="52"/><circle cx="326" cy="132" r="38"/><circle cx="400" cy="60" r="48"/><circle cx="340" cy="78" r="34"/></g>
+<g fill="#e8a043" opacity=".85"><circle cx="352" cy="120" r="3.5"/><circle cx="380" cy="86" r="3.5"/><circle cx="334" cy="144" r="3"/></g>
+</svg>

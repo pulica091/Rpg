@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1120" fill="none"><defs>
+<linearGradient id="pur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9560d0"/><stop offset=".5" stop-color="#6a3aa8"/><stop offset="1" stop-color="#3b1f66"/></linearGradient>
+<linearGradient id="pur2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c4cb8"/><stop offset="1" stop-color="#4a2a7c"/></linearGradient>
+<linearGradient id="purD" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a2a7c"/><stop offset="1" stop-color="#1f1038"/></linearGradient>
+<linearGradient id="pk" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d04fa6"/><stop offset="1" stop-color="#7a2f9c"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9c477"/><stop offset="1" stop-color="#9c6a22"/></linearGradient>
+<radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop stop-color="#fff"/><stop offset=".4" stop-color="#d98cff"/><stop offset="1" stop-color="#7a2fb5"/></radialGradient>
+<linearGradient id="eye" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ff7be5"/><stop offset="1" stop-color="#fff"/></linearGradient>
+</defs><polygon points="414,336 488,330 496,470 470,560 420,566 408,430" fill="url(#pur)" stroke="#1b1030" stroke-width="3" stroke-linejoin="round"/><polygon points="424,470 492,462 490,500 420,510" fill="url(#pk)" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="414,556 488,548 500,640 484,704 436,708 412,640" fill="url(#pur2)" stroke="#1b1030" stroke-width="3" stroke-linejoin="round"/><polygon points="420,700 494,694 506,760 486,796 432,800 412,750" fill="url(#purD)" stroke="#1b1030" stroke-width="3" stroke-linejoin="round"/><polygon points="436,716 446,716 446,790 436,790" fill="#1b1030" stroke="#1b1030" stroke-width="0" stroke-linejoin="round"/></svg>
